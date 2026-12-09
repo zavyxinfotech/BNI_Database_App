@@ -126,9 +126,9 @@ export function ProspectList({
   };
 
   return (
-    <div className="bg-white border border-[#E6DFD5] rounded-xl overflow-hidden">
+    <div className="glass-panel rounded-2xl overflow-hidden">
       {/* Filter & Search Bar */}
-      <div className="p-4 border-b border-[#E6DFD5] bg-[#FDFBF8] space-y-3">
+      <div className="p-4 border-b border-[#E4DCF0] bg-white/60 space-y-3">
         <div className="flex flex-col sm:flex-row gap-2.5">
           <div className="relative flex-1">
             <Search className="h-4 w-4 text-[#6E655F] absolute left-3 top-1/2 -translate-y-1/2" />

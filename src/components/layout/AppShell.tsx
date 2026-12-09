@@ -12,11 +12,11 @@ import {
   Menu,
   PlusCircle,
   Settings,
-  Target,
   Users,
   UserSquare2,
   X,
 } from 'lucide-react';
+import growthChartImg from '../../assets/growth-chart.png';
 import { useAuth } from '../../context/AuthContext';
 import { getInitials } from '../../lib/formatters';
 import type { TeamSettings } from '../../types/crm';
@@ -35,16 +35,21 @@ function OurGoalCard({ teamSettings }: { teamSettings?: TeamSettings | null }) {
   const timeframeDays = teamSettings?.goal_timeframe_days ?? 60;
 
   return (
-    <div
-      aria-label="Our Goal"
-      className="mt-4 rounded-xl border border-[#E8D6B0] bg-[#FBF0D9] px-4 py-4 text-center"
-    >
-      <Target className="h-7 w-7 text-[#7D1928] mx-auto" aria-hidden="true" />
-      <p className="mt-2 text-sm font-semibold text-[#1F1A17]">Our Goal</p>
-      <p className="mt-1 text-4xl font-bold text-[#7D1928] leading-none">{goalCount}</p>
-      <p className="mt-1.5 text-xs font-medium text-[#1F1A17] leading-snug">
-        New Members in {timeframeDays} Days
-      </p>
+    <div aria-label="Our Goal" className="mt-5 pt-2">
+      <div className="flex justify-center -mb-4 relative z-10">
+        <img
+          src={growthChartImg}
+          alt="Growth progress chart"
+          className="h-16 w-auto object-contain drop-shadow-[0_6px_12px_rgba(109,40,217,0.18)] select-none"
+        />
+      </div>
+      <div className="glass-kpi-card rounded-2xl px-4 pt-6 pb-4 text-center">
+        <p className="text-sm font-semibold text-[#1F1A17]">Our Goal</p>
+        <p className="mt-1 text-4xl font-bold text-[#7D1928] leading-none">{goalCount}</p>
+        <p className="mt-1.5 text-xs font-medium text-[#4A4254] leading-snug">
+          New Members in {timeframeDays} Days
+        </p>
+      </div>
     </div>
   );
 }
@@ -123,9 +128,9 @@ export function AppShell({
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-[#1F1A17]">
+    <div className="min-h-screen flex flex-col app-lavender-stage text-[#1F1A17] overflow-x-hidden">
       {/* Top BNI Burgundy Header */}
-      <header className="sticky top-0 z-30 bg-[#7D1928] text-white border-b border-[#63121E]">
+      <header className="sticky top-0 z-30 bg-[#7D1928] text-white border-b border-[#63121E] shadow-[0_4px_16px_-6px_rgba(63,10,20,0.4)]">
         <div className="max-w-[1440px] mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
@@ -232,7 +237,7 @@ export function AppShell({
 
       {/* Main Body: Desktop Sidebar + Content */}
       <div className="flex-1 max-w-[1440px] w-full mx-auto flex">
-        <aside className="hidden lg:flex lg:flex-col lg:w-60 shrink-0 border-r border-[#E6DFD5] bg-[#FDFBF8] px-3 py-5">
+        <aside className="hidden lg:flex lg:flex-col lg:w-60 shrink-0 border-r border-[#E4DCF0] bg-white/65 backdrop-blur-md px-3 py-5">
           <nav className="space-y-1" aria-label="Main navigation">
             {navItems.map((item) => renderNavLink(item))}
           </nav>

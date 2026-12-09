@@ -3,8 +3,8 @@ import { ShieldAlert } from 'lucide-react';
 
 export function UnauthorizedPage() {
   return (
-    <div className="min-h-screen bg-[#FAF8F5] flex items-center justify-center px-4">
-      <div className="max-w-md w-full bg-white border border-[#E6DFD5] rounded-xl p-6 text-center">
+    <div className="min-h-screen app-lavender-stage flex items-center justify-center px-4">
+      <div className="glass-panel max-w-md w-full rounded-2xl p-6 text-center">
         <div className="mx-auto h-11 w-11 rounded-full bg-[#F6EAEC] text-[#7D1928] flex items-center justify-center mb-3">
           <ShieldAlert className="h-5 w-5" />
         </div>

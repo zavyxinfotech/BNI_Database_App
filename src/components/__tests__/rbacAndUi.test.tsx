@@ -175,7 +175,7 @@ describe('RBAC, UI/UX, Sidebar Goal, Connected By & Footer', () => {
     expect(
       screen.getByText('© 2026 BNI Tycoon Growth Team. All rights reserved.')
     ).toBeInTheDocument();
-    const link = screen.getByRole('link', { name: 'ZAVYX InfTech' });
+    const link = screen.getByRole('link', { name: 'ZAVYX InfoTech' });
     expect(link).toHaveAttribute('href', 'https://zavyx.in/');
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
