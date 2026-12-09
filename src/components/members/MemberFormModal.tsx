@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Copy, Check } from 'lucide-react';
 import { useToast } from '../../context/ToastContext';
-import { normalizePhone, toSafeUserMessage } from '../../lib/formatters';
+import { normalizePhone, normalizeUpperName, toSafeUserMessage } from '../../lib/formatters';
 import { invokeAdminMembers } from '../../lib/supabase';
 import type { Profile } from '../../types/crm';
 import { Modal } from '../ui/Modal';
@@ -128,12 +128,13 @@ export function MemberFormModal({
 
     setSubmitting(true);
     try {
+      const normalizedName = normalizeUpperName(values.full_name);
       const data = await invokeAdminMembers<{ temporaryPassword?: string }>(
         isEditing && member
           ? {
               action: 'update',
               id: member.id,
-              full_name: values.full_name.trim(),
+              full_name: normalizedName,
               mobile: cleanMobile,
               email: cleanEmail,
               role: values.role,
@@ -141,13 +142,13 @@ export function MemberFormModal({
             }
           : {
               action: 'create',
-              full_name: values.full_name.trim(),
+              full_name: normalizedName,
               mobile: cleanMobile,
               email: cleanEmail,
               role: values.role,
               active: values.active,
               initial_password: values.initial_password?.trim() || undefined,
-              must_change_password: values.role === 'admin',
+              must_change_password: true,
             }
       );
 

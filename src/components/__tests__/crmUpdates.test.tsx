@@ -3,9 +3,13 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { MemoryRouter } from 'react-router-dom';
 import { ToastProvider } from '../../context/ToastContext';
 import { DashboardPage } from '../../pages/DashboardPage';
+import { LoginCredentialsPage } from '../../pages/LoginCredentialsPage';
 import { LoginPage } from '../../pages/LoginPage';
 import { MembersPage } from '../../pages/MembersPage';
 import { ReportsPage } from '../../pages/ReportsPage';
+import { normalizeUpperName } from '../../lib/formatters';
+import { AppShell } from '../layout/AppShell';
+import { ProspectFormModal } from '../prospects/ProspectFormModal';
 import { ProspectList } from '../prospects/ProspectList';
 import type { Profile, Prospect, TeamSettings } from '../../types/crm';
 
@@ -249,14 +253,14 @@ describe('CRM Updates Verification', () => {
     await waitFor(() => {
       expect(screen.queryByText('Kavin Logistics')).not.toBeInTheDocument();
     });
-    expect(screen.getAllByText('Ramesh Textiles').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('RAMESH TEXTILES').length).toBeGreaterThanOrEqual(1);
   });
 
   it('handles Admin key-icon credential reset via admin-members with Authorization header', async () => {
     mockSignedIn = true;
     mockRole = 'admin';
     mockInvoke.mockResolvedValueOnce({
-      data: { success: true, temporaryPassword: '9942920082', mustChangePassword: false },
+      data: { success: true, temporaryPassword: '9942920082', mustChangePassword: true },
       error: null,
     });
 
@@ -284,6 +288,7 @@ describe('CRM Updates Verification', () => {
           action: 'reset_password',
           id: 'u-1',
           mode: 'mobile',
+          force_change: true,
           new_password: undefined,
         },
         headers: { Authorization: 'Bearer jwt-token-123' },
@@ -292,6 +297,113 @@ describe('CRM Updates Verification', () => {
 
     expect(await screen.findByText('Member Credentials Updated')).toBeInTheDocument();
     expect(within(screen.getByRole('dialog')).getByText('9942920082')).toBeInTheDocument();
+  });
+
+  it('normalizes names to UPPERCASE and enforces mandatory prospect mobile number', async () => {
+    expect(normalizeUpperName('  vimal   kumar v  ')).toBe('VIMAL KUMAR V');
+
+    mockSignedIn = true;
+    mockRole = 'member';
+    render(
+      <MemoryRouter>
+        <ToastProvider>
+          <ProspectFormModal
+            open
+            onClose={vi.fn()}
+            prospect={null}
+            existingProspects={prospects}
+            members={members}
+            onSaved={vi.fn()}
+          />
+        </ToastProvider>
+      </MemoryRouter>
+    );
+
+    fireEvent.change(screen.getByLabelText(/Prospect \/ owner name/i), {
+      target: { value: 'arjun traders' },
+    });
+    fireEvent.change(screen.getByLabelText(/Business category/i), {
+      target: { value: 'Logistics' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Save Prospect/i }));
+
+    expect(await screen.findByText('Mobile number is required')).toBeInTheDocument();
+  });
+
+  it('renders Admin LoginCredentialsPage and supports audited reset to mobile', async () => {
+    mockSignedIn = true;
+    mockRole = 'admin';
+    mockInvoke.mockResolvedValueOnce({
+      data: { success: true, temporaryPassword: '9942920082', mustChangePassword: true },
+      error: null,
+    });
+
+    render(
+      <MemoryRouter>
+        <ToastProvider>
+          <LoginCredentialsPage members={members} loading={false} onRefresh={vi.fn()} />
+        </ToastProvider>
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText('Login Credentials')).toBeInTheDocument();
+    expect(screen.getByText('VIMAL KUMAR V')).toBeInTheDocument();
+    expect(screen.getByText('9942920082')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reset to Mobile' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Reset & Force Change' }));
+
+    await waitFor(() => {
+      expect(mockInvoke).toHaveBeenCalledWith('admin-members', {
+        body: {
+          action: 'reset_password',
+          id: 'u-1',
+          mode: 'mobile',
+          force_change: true,
+        },
+        headers: { Authorization: 'Bearer jwt-token-123' },
+      });
+    });
+
+    expect(await screen.findByText('One-Time Credential Issued')).toBeInTheDocument();
+  });
+
+  it('displays notifications popover with unread count and mark-all-read action', () => {
+    mockSignedIn = true;
+    mockRole = 'member';
+    const onMarkAll = vi.fn();
+
+    render(
+      <MemoryRouter>
+        <AppShell
+          onOpenAddProspect={vi.fn()}
+          urgentFollowUpCount={1}
+          unreadNotificationCount={1}
+          notifications={[
+            {
+              id: 'n-1',
+              title: 'Overdue: RAMESH TEXTILES',
+              description: 'Follow-up scheduled for 01 Dec 2026',
+              href: '/follow-ups',
+              kind: 'urgent',
+              createdAt: '2026-12-01',
+              read: false,
+            },
+          ]}
+          onMarkAllNotificationsRead={onMarkAll}
+        >
+          <div>Content</div>
+        </AppShell>
+      </MemoryRouter>
+    );
+
+    const bell = screen.getByRole('button', { name: 'Follow-up notifications' });
+    fireEvent.click(bell);
+
+    expect(screen.getByText('Notifications (1 unread)')).toBeInTheDocument();
+    expect(screen.getByText('Overdue: RAMESH TEXTILES')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Mark all read/i }));
+    expect(onMarkAll).toHaveBeenCalled();
   });
 
   it('renders donut charts with accurate labels and legends in ReportsPage', () => {

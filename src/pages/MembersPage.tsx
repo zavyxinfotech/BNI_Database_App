@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Check, Copy, Edit3, KeyRound, Phone, Plus, Shield, UserCheck, UserX } from 'lucide-react';
 import { MemberFormModal } from '../components/members/MemberFormModal';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { Modal } from '../components/ui/Modal';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { getInitials, toSafeUserMessage, toTelHref } from '../lib/formatters';
+import { getInitials, normalizeUpperName, toSafeUserMessage, toTelHref } from '../lib/formatters';
 import { invokeAdminMembers } from '../lib/supabase';
 import type { Profile, Prospect } from '../types/crm';
 
@@ -100,6 +101,7 @@ export function MembersPage({ members, prospects, loading, onRefresh }: MembersP
         action: 'reset_password',
         id: credentialTarget.id,
         mode: resetMode,
+        force_change: true,
         new_password: resetMode === 'custom' ? customPassword.trim() : undefined,
       });
 
@@ -136,17 +138,26 @@ export function MembersPage({ members, prospects, loading, onRefresh }: MembersP
         </div>
 
         {isAdmin && (
-          <button
-            type="button"
-            onClick={() => {
-              setEditingMember(null);
-              setFormOpen(true);
-            }}
-            className="min-h-[44px] px-4 rounded-lg bg-[#7D1928] hover:bg-[#641320] text-white text-sm font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer"
-          >
-            <Plus className="h-4 w-4" />
-            Add Member
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              to="/credentials"
+              className="min-h-[44px] px-3.5 rounded-lg border border-[#DCD3C7] bg-white hover:bg-[#FAF8F5] text-sm font-medium text-[#1F1A17] inline-flex items-center justify-center gap-1.5"
+            >
+              <KeyRound className="h-4 w-4 text-[#7D1928]" />
+              Login Credentials
+            </Link>
+            <button
+              type="button"
+              onClick={() => {
+                setEditingMember(null);
+                setFormOpen(true);
+              }}
+              className="min-h-[44px] px-4 rounded-lg bg-[#7D1928] hover:bg-[#641320] text-white text-sm font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <Plus className="h-4 w-4" />
+              Add Member
+            </button>
+          </div>
         )}
       </div>
 
@@ -176,7 +187,7 @@ export function MembersPage({ members, prospects, loading, onRefresh }: MembersP
                     </div>
                     <div className="min-w-0">
                       <h2 className="text-sm font-semibold text-[#1F1A17] truncate">
-                        {m.full_name}
+                        {normalizeUpperName(m.full_name)}
                       </h2>
                       <a
                         href={toTelHref(m.mobile)}

@@ -7,6 +7,7 @@ import { ConfirmDialog } from './components/ui/ConfirmDialog';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ToastProvider, useToast } from './context/ToastContext';
 import { useCrmData } from './hooks/useCrmData';
+import { useNotifications } from './hooks/useNotifications';
 import { toSafeUserMessage } from './lib/formatters';
 import { classifyFollowUp, getTodayIsoDate } from './lib/prospectSorting';
 import { supabase } from './lib/supabase';
@@ -19,6 +20,9 @@ const ChangePasswordPage = lazy(() =>
 );
 const FollowUpsPage = lazy(() =>
   import('./pages/FollowUpsPage').then((m) => ({ default: m.FollowUpsPage }))
+);
+const LoginCredentialsPage = lazy(() =>
+  import('./pages/LoginCredentialsPage').then((m) => ({ default: m.LoginCredentialsPage }))
 );
 const MembersPage = lazy(() =>
   import('./pages/MembersPage').then((m) => ({ default: m.MembersPage }))
@@ -51,6 +55,14 @@ function AuthenticatedWorkspace() {
   const { profile } = useAuth();
   const { showToast } = useToast();
   const { prospects, members, teamSettings, loading, refreshing, error, refresh } = useCrmData();
+  const {
+    notifications,
+    unreadCount: unreadNotificationCount,
+    loading: notificationsLoading,
+    refreshNotifications,
+    markAsRead,
+    markAllAsRead,
+  } = useNotifications(profile?.id ?? '', prospects);
 
   const [prospectModalOpen, setProspectModalOpen] = useState(false);
   const [editingProspect, setEditingProspect] = useState<Prospect | null>(null);
@@ -133,6 +145,12 @@ function AuthenticatedWorkspace() {
       onOpenAddProspect={handleOpenAddProspect}
       urgentFollowUpCount={urgentFollowUpCount}
       teamSettings={teamSettings}
+      notifications={notifications}
+      unreadNotificationCount={unreadNotificationCount}
+      notificationsLoading={notificationsLoading}
+      onRefreshNotifications={refreshNotifications}
+      onMarkNotificationRead={markAsRead}
+      onMarkAllNotificationsRead={markAllAsRead}
     >
       <Suspense fallback={<RouteFallback />}>
         <Routes>
@@ -197,6 +215,18 @@ function AuthenticatedWorkspace() {
                 loading={loading}
                 onRefresh={refresh}
               />
+            }
+          />
+          <Route
+            path="/credentials"
+            element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <LoginCredentialsPage
+                  members={members}
+                  loading={loading}
+                  onRefresh={refresh}
+                />
+              </ProtectedRoute>
             }
           />
           <Route

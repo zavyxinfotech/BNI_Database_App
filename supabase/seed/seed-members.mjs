@@ -125,7 +125,7 @@ async function main() {
     if (existingAuth) {
       const { error: reconcileErr } = await supabase.from('profiles').insert({
         id: existingAuth.id,
-        full_name: member.full_name,
+        full_name: member.full_name.trim().replace(/\s+/g, ' ').toUpperCase(),
         mobile,
         email: existingAuth.email?.endsWith('@member.bnitycoon.local') ? null : existingAuth.email ?? null,
         role: expectedRole,
@@ -163,7 +163,7 @@ async function main() {
 
     const { error: profileErr } = await supabase.from('profiles').insert({
       id: authData.user.id,
-      full_name: member.full_name,
+      full_name: member.full_name.trim().replace(/\s+/g, ' ').toUpperCase(),
       mobile,
       email: null,
       role: expectedRole,

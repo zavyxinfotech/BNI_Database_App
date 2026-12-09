@@ -105,7 +105,7 @@ export function ChangePasswordPage() {
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Minimum 8 characters"
-                className="w-full min-h-[44px] rounded-lg border border-[#DCD3C7] bg-white/95 px-3 py-2.5 text-sm focus:outline-none focus:border-[#7D1928]"
+                className="crm-input"
               />
             </div>
 
@@ -121,7 +121,7 @@ export function ChangePasswordPage() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Re-enter new password"
-                className="w-full min-h-[44px] rounded-lg border border-[#DCD3C7] bg-white/95 px-3 py-2.5 text-sm focus:outline-none focus:border-[#7D1928]"
+                className="crm-input"
               />
             </div>
 

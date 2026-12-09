@@ -22,6 +22,11 @@ export function normalizePhone(raw: string): string {
   return raw.replace(/\D/g, '');
 }
 
+export function normalizeUpperName(raw: string | null | undefined): string {
+  if (!raw) return '';
+  return raw.trim().replace(/\s+/g, ' ').toUpperCase();
+}
+
 export function toTelHref(phone: string | null | undefined): string {
   if (!phone) return '';
   const cleaned = phone.replace(/[^\d+]/g, '');

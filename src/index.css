@@ -90,15 +90,15 @@
   box-shadow: 0 14px 34px -18px rgba(49, 27, 68, 0.2);
 }
 
-/* Consistent responsive form input styling with subtle active focus border only */
+/* Consistent responsive form input styling matching Login theme */
 .crm-input {
   width: 100%;
   min-width: 0;
-  min-height: 42px;
-  border-radius: 0.5rem;
+  min-height: 44px;
+  border-radius: 0.75rem;
   border: 1px solid #d8cfe4;
-  background-color: rgba(255, 255, 255, 0.9);
-  padding: 0.5rem 0.75rem;
+  background-color: rgba(255, 255, 255, 0.8);
+  padding: 0.625rem 0.75rem;
   font-size: 0.875rem;
   color: #1f1a17;
   transition: border-color 150ms ease, background-color 150ms ease;

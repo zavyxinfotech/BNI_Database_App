@@ -6,7 +6,7 @@ import { AlertTriangle } from 'lucide-react';
 import { PROSPECT_STATUSES } from '../../constants/statuses';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
-import { normalizePhone, toSafeUserMessage } from '../../lib/formatters';
+import { normalizePhone, normalizeUpperName, toSafeUserMessage } from '../../lib/formatters';
 import { supabase } from '../../lib/supabase';
 import type { Profile, Prospect, ProspectStatus } from '../../types/crm';
 import { Modal } from '../ui/Modal';
@@ -18,11 +18,11 @@ const prospectSchema = z.object({
   mobile: z
     .string()
     .trim()
-    .optional()
-    .refine(
-      (val) => !val || /^[+\d\s-]{8,20}$/.test(val),
-      'Enter a valid mobile number (with optional country code)'
-    ),
+    .min(1, 'Mobile number is required')
+    .refine((val) => {
+      const digits = val.replace(/\D/g, '');
+      return /^[+\d\s-]+$/.test(val) && digits.length >= 8 && digits.length <= 15;
+    }, 'Enter a valid mobile number (8–15 digits)'),
   connected_by: z.string().min(1, 'Connected by member is required'),
   status: z.enum([
     'new_lead',
@@ -154,10 +154,10 @@ export function ProspectFormModal({
 
     try {
       const payload = {
-        prospect_name: values.prospect_name.trim(),
+        prospect_name: normalizeUpperName(values.prospect_name),
         company_name: values.company_name?.trim() || null,
         business_category: values.business_category.trim(),
-        mobile: values.mobile?.trim() || null,
+        mobile: values.mobile.trim(),
         connected_by: isAdmin ? values.connected_by : prospect?.connected_by ?? profile.id,
         status: values.status as ProspectStatus,
         last_contact_date: values.last_contact_date || null,
@@ -305,7 +305,7 @@ export function ProspectFormModal({
 
           <div>
             <label htmlFor="mobile" className="block text-xs font-medium text-[#1F1A17] mb-1">
-              Mobile number
+              Mobile number <span className="text-[#7D1928]">*</span>
             </label>
             <input
               id="mobile"

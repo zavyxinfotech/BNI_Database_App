@@ -20,6 +20,7 @@ import { ProspectList } from '../components/prospects/ProspectList';
 import { AnimatedNumber } from '../components/ui/AnimatedNumber';
 import { RevealSection } from '../components/ui/RevealSection';
 import { useAuth } from '../context/AuthContext';
+import { normalizeUpperName } from '../lib/formatters';
 import { classifyFollowUp, getTodayIsoDate } from '../lib/prospectSorting';
 import type { Profile, Prospect, ProspectStatus, TeamSettings } from '../types/crm';
 
@@ -197,48 +198,18 @@ export function DashboardPage({
 
   return (
     <div className="space-y-5">
-      {/* 1. Welcome Section (Matches Image 3 Wave-Based Floating Layout) */}
+      {/* 1. Welcome Section (Seamless, no outer card/box border or background container) */}
       <RevealSection>
-        <section
-          aria-label="Your Personal Growth Summary"
-          className="glass-flowing-hero rounded-3xl relative overflow-hidden px-4 py-5 sm:px-7 sm:py-6"
-        >
-          {/* Flowing decorative wave background */}
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 1200 260"
-            preserveAspectRatio="none"
-            className="pointer-events-none absolute inset-0 h-full w-full opacity-80"
-          >
-            <defs>
-              <linearGradient id="welcomeWaveGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#F5EEFC" stopOpacity="0.2" />
-                <stop offset="50%" stopColor="#E1CEF9" stopOpacity="0.55" />
-                <stop offset="100%" stopColor="#F4D5EB" stopOpacity="0.55" />
-              </linearGradient>
-              <linearGradient id="welcomeWaveGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#EFE5FB" stopOpacity="0.35" />
-                <stop offset="65%" stopColor="#DFC9F8" stopOpacity="0.5" />
-                <stop offset="100%" stopColor="#F8DCEB" stopOpacity="0.35" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M620,0 C740,120 960,20 1200,115 L1200,0 Z"
-              fill="url(#welcomeWaveGrad1)"
-            />
-            <path
-              d="M0,175 C210,105 420,210 660,145 C890,85 1050,155 1200,110 L1200,260 L0,260 Z"
-              fill="url(#welcomeWaveGrad2)"
-            />
-          </svg>
-
-          <div className="relative z-10 space-y-5 sm:space-y-6">
+        <section aria-label="Your Personal Growth Summary" className="py-1 sm:py-2 space-y-5 sm:space-y-6">
+          <div className="space-y-5 sm:space-y-6">
             {/* Greeting + Follow-up Pill + Floating Rocket */}
-            <div className="flex items-start justify-between gap-2 sm:gap-4">
+            <div className="flex items-start justify-between gap-3 sm:gap-4">
               <div className="min-w-0 flex-1 space-y-1.5">
-                <h2 className="text-lg sm:text-[26px] font-normal text-[#1F1A17] tracking-tight flex items-center gap-2 leading-snug">
-                  <Sparkles className="h-4 w-4 sm:h-5 sm:w-5 text-[#7D1928] shrink-0" aria-hidden="true" />
-                  <span className="break-words">Welcome back, {profile?.full_name}</span>
+                <h2 className="text-lg sm:text-[26px] font-normal text-[#1F1A17] tracking-tight flex items-start gap-2 leading-snug">
+                  <Sparkles className="h-4 w-4 sm:h-5 sm:w-5 text-[#7D1928] shrink-0 mt-1" aria-hidden="true" />
+                  <span className="break-normal">
+                    Welcome back, {normalizeUpperName(profile?.full_name)}
+                  </span>
                 </h2>
                 <p className="text-xs sm:text-sm text-[#655C6E]">
                   Your personal pipeline contribution &amp; follow-up status

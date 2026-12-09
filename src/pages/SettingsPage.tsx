@@ -22,6 +22,7 @@ export function SettingsPage({ teamSettings, onRefresh }: SettingsPageProps) {
   const [startDate, setStartDate] = useState(teamSettings?.goal_start_date ?? '');
   const [endDate, setEndDate] = useState(teamSettings?.goal_end_date ?? '');
   const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!teamSettings) return;
@@ -34,13 +35,33 @@ export function SettingsPage({ teamSettings, onRefresh }: SettingsPageProps) {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError(null);
     if (!isAdmin || !teamSettings) return;
+
+    const cleanName = teamName.trim();
+    if (cleanName.length < 2) {
+      setFormError('Team name must be at least 2 characters.');
+      return;
+    }
+    if (!Number.isInteger(Number(inductionGoal)) || Number(inductionGoal) < 1) {
+      setFormError('Induction goal must be a whole number of at least 1.');
+      return;
+    }
+    if (!Number.isInteger(Number(timeframeDays)) || Number(timeframeDays) < 1) {
+      setFormError('Goal timeframe must be a whole number of at least 1 day.');
+      return;
+    }
+    if (startDate && endDate && startDate > endDate) {
+      setFormError('End date must be on or after the start date.');
+      return;
+    }
+
     setSaving(true);
     try {
       const { error } = await supabase
         .from('team_settings')
         .update({
-          team_name: teamName.trim(),
+          team_name: cleanName,
           induction_goal: Number(inductionGoal),
           goal_timeframe_days: Number(timeframeDays),
           goal_start_date: startDate,
@@ -97,6 +118,15 @@ export function SettingsPage({ teamSettings, onRefresh }: SettingsPageProps) {
               : 'Only chapter Admins can modify team goal settings.'}
           </p>
         </div>
+
+        {formError && (
+          <div
+            role="alert"
+            className="rounded-lg border border-[#EAD4D4] bg-[#F7ECEC] px-3.5 py-2.5 text-sm text-[#7D1928]"
+          >
+            {formError}
+          </div>
+        )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="sm:col-span-2">

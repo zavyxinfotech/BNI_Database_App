@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { getStatusConfig, PROSPECT_STATUSES } from '../../constants/statuses';
 import { useAuth } from '../../context/AuthContext';
-import { formatDisplayDate, toTelHref } from '../../lib/formatters';
+import { formatDisplayDate, normalizeUpperName, toTelHref } from '../../lib/formatters';
 import { classifyFollowUp, getTodayIsoDate, sortProspects } from '../../lib/prospectSorting';
 import type { Profile, Prospect, ProspectStatus, SortMode } from '../../types/crm';
 import { StatusBadge } from '../ui/StatusBadge';
@@ -142,9 +142,9 @@ export function ProspectList({
   };
 
   return (
-    <div className="glass-panel rounded-2xl overflow-hidden">
-      {/* Filter & Search Bar */}
-      <div className="p-4 border-b border-[#E4DCF0] bg-white/60 space-y-3">
+    <div className="space-y-4">
+      {/* Filter & Search Bar (Borderless, clean) */}
+      <div className="space-y-3">
         <div className="flex flex-col sm:flex-row gap-2.5">
           <div className="relative flex-1">
             <Search className="h-4 w-4 text-[#6E655F] absolute left-3 top-1/2 -translate-y-1/2" />
@@ -215,9 +215,10 @@ export function ProspectList({
             <option value="all">All Members</option>
             {members
               .filter((m) => m.active)
+              .sort((a, b) => a.full_name.localeCompare(b.full_name))
               .map((m) => (
                 <option key={m.id} value={m.id}>
-                  {m.full_name}
+                  {normalizeUpperName(m.full_name)}
                 </option>
               ))}
           </select>
@@ -300,7 +301,7 @@ export function ProspectList({
                       </td>
                       <td className="py-3.5 px-3 align-top">
                         <div className="font-medium text-[#1F1A17] flex items-center gap-1.5">
-                          <span>{p.prospect_name}</span>
+                          <span>{normalizeUpperName(p.prospect_name)}</span>
                           {isMine && (
                             <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-[#F6EAEC] text-[#7D1928]">
                               Yours
@@ -325,7 +326,9 @@ export function ProspectList({
                         {p.business_category}
                       </td>
                       <td className="py-3.5 px-3 text-xs text-[#4B433E] align-top whitespace-nowrap">
-                        {p.connected_member?.full_name ?? '—'}
+                        {p.connected_member?.full_name
+                          ? normalizeUpperName(p.connected_member.full_name)
+                          : '—'}
                       </td>
                       <td className="py-3.5 px-3 align-top">
                         {editable && onQuickStatusChange ? (
@@ -410,8 +413,8 @@ export function ProspectList({
                     <div className="flex items-start justify-between gap-2 min-w-0">
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <h3 className="text-sm font-semibold text-[#1F1A17] break-words">
-                            {p.prospect_name}
+                          <h3 className="text-sm font-semibold text-[#1F1A17] break-normal">
+                            {normalizeUpperName(p.prospect_name)}
                           </h3>
                           {isMine && (
                             <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-[#F6EAEC] text-[#7D1928] shrink-0">
@@ -455,8 +458,10 @@ export function ProspectList({
                     </div>
                     <div className="min-w-0">
                       <span className="text-[#8E877E] block text-[11px]">Connected By</span>
-                      <span className="font-medium break-words block">
-                        {p.connected_member?.full_name ?? '—'}
+                      <span className="font-medium break-normal block">
+                        {p.connected_member?.full_name
+                          ? normalizeUpperName(p.connected_member.full_name)
+                          : '—'}
                       </span>
                     </div>
                   </div>
@@ -466,11 +471,11 @@ export function ProspectList({
                       <span className="text-[#8E877E] block text-[11px]">Next Follow-up</span>
                       {renderFollowUpBadge(p)}
                     </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="flex items-center gap-1 shrink-0">
                       {p.mobile && (
                         <a
                           href={toTelHref(p.mobile)}
-                          className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg border border-[#DCD3C7] text-[#15803D] bg-white hover:bg-[#EAF6EE] shadow-none"
+                          className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-[#15803D] hover:bg-[#EAF6EE] shadow-none"
                           aria-label={`Call ${p.prospect_name}`}
                         >
                           <Phone className="h-4 w-4 text-[#15803D] fill-[#15803D]" />
@@ -480,7 +485,7 @@ export function ProspectList({
                         <button
                           type="button"
                           onClick={() => onEditProspect(p)}
-                          className="min-h-[44px] px-3 inline-flex items-center gap-1.5 rounded-lg border border-[#DCD3C7] bg-white text-xs font-medium text-[#1F1A17] hover:bg-[#FAF8F5] cursor-pointer"
+                          className="min-h-[44px] px-2.5 inline-flex items-center gap-1.5 rounded-lg text-xs font-medium text-[#1F1A17] hover:bg-[#F3EFE9] cursor-pointer"
                         >
                           <Edit3 className="h-3.5 w-3.5" />
                           Edit
@@ -490,7 +495,7 @@ export function ProspectList({
                         <button
                           type="button"
                           onClick={() => onDeleteProspect(p)}
-                          className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg border border-[#DCD3C7] bg-white text-[#7D1928] hover:bg-[#F7ECEC] cursor-pointer"
+                          className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-[#7D1928] hover:bg-[#F7ECEC] cursor-pointer"
                           aria-label={`Delete ${p.prospect_name}`}
                         >
                           <Trash2 className="h-4 w-4" />

@@ -4,6 +4,7 @@ import {
   BarChart3,
   Bell,
   CalendarClock,
+  CheckCheck,
   ChevronDown,
   Kanban,
   KeyRound,
@@ -11,6 +12,7 @@ import {
   LogOut,
   Menu,
   PlusCircle,
+  RefreshCw,
   Settings,
   Users,
   UserSquare2,
@@ -18,7 +20,8 @@ import {
 } from 'lucide-react';
 import growthChartImg from '../../assets/growth-chart.png';
 import { useAuth } from '../../context/AuthContext';
-import { getInitials } from '../../lib/formatters';
+import type { AppNotification } from '../../hooks/useNotifications';
+import { getInitials, normalizeUpperName } from '../../lib/formatters';
 import type { TeamSettings } from '../../types/crm';
 import { BrandMark } from './BrandMark';
 import { Footer } from './Footer';
@@ -28,6 +31,12 @@ interface AppShellProps {
   onOpenAddProspect: () => void;
   urgentFollowUpCount?: number;
   teamSettings?: TeamSettings | null;
+  notifications?: AppNotification[];
+  unreadNotificationCount?: number;
+  notificationsLoading?: boolean;
+  onRefreshNotifications?: () => void;
+  onMarkNotificationRead?: (id: string) => void;
+  onMarkAllNotificationsRead?: () => void;
 }
 
 function OurGoalCard({ teamSettings }: { teamSettings?: TeamSettings | null }) {
@@ -59,11 +68,21 @@ export function AppShell({
   onOpenAddProspect,
   urgentFollowUpCount = 0,
   teamSettings,
+  notifications = [],
+  unreadNotificationCount,
+  notificationsLoading = false,
+  onRefreshNotifications,
+  onMarkNotificationRead,
+  onMarkAllNotificationsRead,
 }: AppShellProps) {
   const { profile, isAdmin, signOut } = useAuth();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+
+  const badgeCount =
+    typeof unreadNotificationCount === 'number' ? unreadNotificationCount : urgentFollowUpCount;
 
   const navItems = [
     { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -72,6 +91,9 @@ export function AppShell({
     { to: '/follow-ups', label: 'Follow-ups', icon: CalendarClock, badge: urgentFollowUpCount },
     { to: '/pipeline', label: 'Pipeline', icon: Kanban },
     { to: '/members', label: 'Members', icon: Users },
+    ...(isAdmin
+      ? [{ to: '/credentials', label: 'Login Credentials', icon: KeyRound }]
+      : []),
     { to: '/reports', label: 'Reports', icon: BarChart3 },
     { to: '/settings', label: 'Settings', icon: Settings },
   ];
@@ -148,24 +170,129 @@ export function AppShell({
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            {/* Notification Bell linking to Follow-ups */}
-            <NavLink
-              to="/follow-ups"
-              className="relative min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg hover:bg-white/10"
-              aria-label="Follow-up notifications"
-              title={
-                urgentFollowUpCount > 0
-                  ? `${urgentFollowUpCount} urgent follow-up(s)`
-                  : 'All follow-ups up to date'
-              }
-            >
-              <Bell className="h-5 w-5" />
-              {urgentFollowUpCount > 0 && (
-                <span className="absolute top-1.5 right-1.5 h-4 min-w-[16px] px-1 rounded-full bg-[#FDF4E2] text-[#7D1928] text-[10px] font-bold flex items-center justify-center">
-                  {urgentFollowUpCount > 99 ? '99+' : urgentFollowUpCount}
-                </span>
+            {/* Notifications Bell & Popover */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  setAccountMenuOpen(false);
+                  setNotificationsOpen((prev) => !prev);
+                }}
+                className="relative min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg hover:bg-white/10 cursor-pointer"
+                aria-label="Follow-up notifications"
+                aria-expanded={notificationsOpen}
+                aria-haspopup="dialog"
+                title={
+                  badgeCount > 0
+                    ? `${badgeCount} unread notification(s)`
+                    : 'All notifications read'
+                }
+              >
+                <Bell className="h-5 w-5" />
+                {badgeCount > 0 && (
+                  <span className="absolute top-1.5 right-1.5 h-4 min-w-[16px] px-1 rounded-full bg-[#FDF4E2] text-[#7D1928] text-[10px] font-bold flex items-center justify-center">
+                    {badgeCount > 99 ? '99+' : badgeCount}
+                  </span>
+                )}
+              </button>
+
+              {notificationsOpen && (
+                <>
+                  <div
+                    className="fixed inset-0 z-30"
+                    onClick={() => setNotificationsOpen(false)}
+                  />
+                  <div
+                    role="dialog"
+                    aria-label="Notifications"
+                    className="absolute right-0 mt-1.5 w-80 max-w-[calc(100vw-1.5rem)] rounded-2xl bg-white text-[#1F1A17] border border-[#E6DFD5] shadow-lg z-40 overflow-hidden"
+                  >
+                    <div className="px-3.5 py-2.5 border-b border-[#EFEAE2] flex items-center justify-between gap-2 bg-[#FAF8F5]">
+                      <span className="text-xs font-semibold text-[#1F1A17]">
+                        Notifications ({badgeCount} unread)
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        {onRefreshNotifications && (
+                          <button
+                            type="button"
+                            onClick={onRefreshNotifications}
+                            aria-label="Refresh notifications"
+                            className="p-1.5 rounded-md text-[#655C6E] hover:text-[#1F1A17] hover:bg-white cursor-pointer"
+                          >
+                            <RefreshCw
+                              className={`h-3.5 w-3.5 ${notificationsLoading ? 'animate-spin' : ''}`}
+                            />
+                          </button>
+                        )}
+                        {badgeCount > 0 && onMarkAllNotificationsRead && (
+                          <button
+                            type="button"
+                            onClick={onMarkAllNotificationsRead}
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium text-[#7D1928] hover:bg-[#F6EAEC] cursor-pointer"
+                          >
+                            <CheckCheck className="h-3.5 w-3.5" />
+                            Mark all read
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="max-h-72 overflow-y-auto divide-y divide-[#EFEAE2]">
+                      {notifications.length === 0 ? (
+                        <div className="px-4 py-6 text-center text-xs text-[#6E655F]">
+                          You&apos;re all caught up! No urgent follow-ups or recent alerts.
+                        </div>
+                      ) : (
+                        notifications.map((n) => (
+                          <button
+                            key={n.id}
+                            type="button"
+                            onClick={() => {
+                              onMarkNotificationRead?.(n.id);
+                              setNotificationsOpen(false);
+                              navigate(n.href);
+                            }}
+                            className={`w-full text-left px-3.5 py-2.5 hover:bg-[#FAF8F5] transition-colors flex items-start gap-2.5 cursor-pointer ${
+                              n.read ? 'opacity-70' : 'bg-[#FDFBFA]'
+                            }`}
+                          >
+                            <span
+                              className={`mt-1.5 h-2 w-2 rounded-full shrink-0 ${
+                                n.read
+                                  ? 'bg-[#D8CFE4]'
+                                  : n.kind === 'urgent'
+                                  ? 'bg-[#7D1928]'
+                                  : 'bg-[#6D28D9]'
+                              }`}
+                              aria-hidden="true"
+                            />
+                            <div className="min-w-0 flex-1">
+                              <p className="text-xs font-medium text-[#1F1A17] break-normal">
+                                {n.title}
+                              </p>
+                              <p className="text-[11px] text-[#6E655F] mt-0.5">{n.description}</p>
+                            </div>
+                          </button>
+                        ))
+                      )}
+                    </div>
+
+                    <div className="px-3.5 py-2 border-t border-[#EFEAE2] bg-[#FAF8F5] flex justify-end">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNotificationsOpen(false);
+                          navigate('/follow-ups');
+                        }}
+                        className="text-xs font-medium text-[#7D1928] hover:underline cursor-pointer"
+                      >
+                        View Follow-ups
+                      </button>
+                    </div>
+                  </div>
+                </>
               )}
-            </NavLink>
+            </div>
 
             {/* Account Dropdown */}
             <div className="relative">
@@ -181,7 +308,7 @@ export function AppShell({
                 </span>
                 <div className="hidden sm:block text-left leading-tight">
                   <div className="text-xs font-medium max-w-[140px] truncate">
-                    {profile?.full_name}
+                    {normalizeUpperName(profile?.full_name)}
                   </div>
                   <div className="text-[10px] text-white/75 capitalize">
                     {isAdmin ? 'Admin' : 'Member'}
@@ -201,7 +328,9 @@ export function AppShell({
                     className="absolute right-0 mt-1.5 w-56 rounded-xl bg-white text-[#1F1A17] border border-[#E6DFD5] py-1.5 z-40"
                   >
                     <div className="px-3.5 py-2 border-b border-[#EFEAE2]">
-                      <p className="text-sm font-medium truncate">{profile?.full_name}</p>
+                      <p className="text-sm font-medium truncate">
+                        {normalizeUpperName(profile?.full_name)}
+                      </p>
                       <p className="text-xs text-[#6E655F]">
                         {profile?.mobile} · {isAdmin ? 'Admin' : 'Member'}
                       </p>

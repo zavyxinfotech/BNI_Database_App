@@ -360,7 +360,7 @@ export function FollowUpsPage({ prospects, onEditProspect, onRefresh }: FollowUp
               type="date"
               value={rescheduleDate}
               onChange={(e) => setRescheduleDate(e.target.value)}
-              className="w-full min-h-[42px] rounded-lg border border-[#DCD3C7] bg-white px-3 text-sm focus:outline-none focus:border-[#7D1928]"
+              className="crm-input"
             />
           </div>
           <div>
@@ -372,7 +372,7 @@ export function FollowUpsPage({ prospects, onEditProspect, onRefresh }: FollowUp
               rows={3}
               value={rescheduleNotes}
               onChange={(e) => setRescheduleNotes(e.target.value)}
-              className="w-full rounded-lg border border-[#DCD3C7] bg-white px-3 py-2 text-sm focus:outline-none focus:border-[#7D1928]"
+              className="crm-input !min-h-[84px] py-2.5"
             />
           </div>
           <div className="flex justify-end gap-2">

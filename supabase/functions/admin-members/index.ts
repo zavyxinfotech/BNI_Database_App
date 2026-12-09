@@ -91,7 +91,7 @@ Deno.serve(async (req) => {
     const { action } = payload ?? {};
 
     if (action === 'create') {
-      const fullName = String(payload.full_name ?? '').trim();
+      const fullName = String(payload.full_name ?? '').trim().replace(/\s+/g, ' ').toUpperCase();
       const rawMobile = String(payload.mobile ?? '').trim();
       const mobile = normalizeMobile(rawMobile);
       const email = payload.email ? String(payload.email).trim().toLowerCase() : null;
@@ -187,7 +187,7 @@ Deno.serve(async (req) => {
         return jsonResponse({ error: 'Member id is required' }, 400);
       }
 
-      const fullName = String(payload.full_name ?? '').trim();
+      const fullName = String(payload.full_name ?? '').trim().replace(/\s+/g, ' ').toUpperCase();
       const mobile = normalizeMobile(String(payload.mobile ?? ''));
       const email = payload.email ? String(payload.email).trim().toLowerCase() : null;
       const role = payload.role === 'admin' ? 'admin' : 'member';
@@ -313,7 +313,7 @@ Deno.serve(async (req) => {
           return jsonResponse({ error: 'Member mobile number is invalid for password reset' }, 400);
         }
         tempPassword = mobileDigits;
-        mustChangePassword = false;
+        mustChangePassword = payload.force_change === false ? false : true;
       } else if (providedPassword) {
         if (providedPassword.length < 8) {
           return jsonResponse({ error: 'Password must be at least 8 characters' }, 400);
