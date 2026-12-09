@@ -1,0 +1,8 @@
+[project]
+id = "nflhvdjsldhejuesmsxb"
+
+[functions.admin-members]
+verify_jwt = false
+
+[functions.member-login]
+verify_jwt = false

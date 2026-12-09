@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bni-burgundy: #7d1928;
+    --bni-burgundy-hover: #641320;
+    --bni-burgundy-soft: #f6eaec;
+    --bni-cream: #faf8f5;
+    --bni-card: #ffffff;
+    --bni-card-warm: #fdfbf8;
+    --bni-border: #e6dfd5;
+    --bni-ink: #1f1a17;
+    --bni-muted: #6e655f;
+  }
+
+  html {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 16.5px;
+    background-color: var(--bni-cream);
+    color: var(--bni-ink);
+    overflow-x: hidden;
+  }
+
+  @media (min-width: 640px) {
+    html {
+      font-size: 17px;
+    }
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bni-cream);
+    color: var(--bni-ink);
+    overflow-x: hidden;
+  }
+}
+
+/* Subtle custom scrollbar without clutter */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d8cfc3;
+  border-radius: 9999px;
+}
