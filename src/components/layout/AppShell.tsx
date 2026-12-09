@@ -150,9 +150,9 @@ export function AppShell({
   };
 
   return (
-    <div className="min-h-screen flex flex-col app-lavender-stage text-[#1F1A17] overflow-x-hidden">
-      {/* Top BNI Burgundy Header */}
-      <header className="sticky top-0 z-30 bg-[#7D1928] text-white border-b border-[#63121E] shadow-[0_4px_16px_-6px_rgba(63,10,20,0.4)]">
+    <div className="min-h-screen flex flex-col app-lavender-stage text-[#1F1A17] overflow-x-clip">
+      {/* Fixed Top BNI Burgundy Header (stays visible on scroll in desktop & mobile) */}
+      <header className="fixed top-0 left-0 right-0 z-30 bg-[#7D1928] text-white border-b border-[#63121E] shadow-[0_4px_16px_-6px_rgba(63,10,20,0.4)]">
         <div className="max-w-[1440px] mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
@@ -365,7 +365,7 @@ export function AppShell({
       </header>
 
       {/* Main Body: Stationary Desktop Sidebar + Independently Scrolling Content */}
-      <div className="flex-1 max-w-[1440px] w-full mx-auto flex items-start">
+      <div className="flex-1 pt-14 max-w-[1440px] w-full mx-auto flex items-start">
         <aside className="hidden lg:flex lg:flex-col lg:w-60 shrink-0 lg:sticky lg:top-14 lg:h-[calc(100vh-3.5rem)] lg:overflow-y-auto border-r border-[#E4DCF0] bg-white/65 backdrop-blur-md px-3 py-5">
           <nav className="space-y-1" aria-label="Main navigation">
             {navItems.map((item) => renderNavLink(item))}
