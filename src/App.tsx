@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { AppShell } from './components/layout/AppShell';
@@ -10,17 +10,42 @@ import { useCrmData } from './hooks/useCrmData';
 import { toSafeUserMessage } from './lib/formatters';
 import { classifyFollowUp, getTodayIsoDate } from './lib/prospectSorting';
 import { supabase } from './lib/supabase';
-import { ChangePasswordPage } from './pages/ChangePasswordPage';
 import { DashboardPage } from './pages/DashboardPage';
-import { FollowUpsPage } from './pages/FollowUpsPage';
 import { LoginPage } from './pages/LoginPage';
-import { MembersPage } from './pages/MembersPage';
-import { PipelinePage } from './pages/PipelinePage';
-import { ProspectsPage } from './pages/ProspectsPage';
-import { ReportsPage } from './pages/ReportsPage';
-import { SettingsPage } from './pages/SettingsPage';
-import { UnauthorizedPage } from './pages/UnauthorizedPage';
 import type { Prospect, ProspectStatus } from './types/crm';
+
+const ChangePasswordPage = lazy(() =>
+  import('./pages/ChangePasswordPage').then((m) => ({ default: m.ChangePasswordPage }))
+);
+const FollowUpsPage = lazy(() =>
+  import('./pages/FollowUpsPage').then((m) => ({ default: m.FollowUpsPage }))
+);
+const MembersPage = lazy(() =>
+  import('./pages/MembersPage').then((m) => ({ default: m.MembersPage }))
+);
+const PipelinePage = lazy(() =>
+  import('./pages/PipelinePage').then((m) => ({ default: m.PipelinePage }))
+);
+const ProspectsPage = lazy(() =>
+  import('./pages/ProspectsPage').then((m) => ({ default: m.ProspectsPage }))
+);
+const ReportsPage = lazy(() =>
+  import('./pages/ReportsPage').then((m) => ({ default: m.ReportsPage }))
+);
+const SettingsPage = lazy(() =>
+  import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage }))
+);
+const UnauthorizedPage = lazy(() =>
+  import('./pages/UnauthorizedPage').then((m) => ({ default: m.UnauthorizedPage }))
+);
+
+function RouteFallback() {
+  return (
+    <div className="min-h-[40vh] flex items-center justify-center">
+      <div className="h-7 w-7 rounded-full border-2 border-[#7D1928] border-t-transparent animate-spin" />
+    </div>
+  );
+}
 
 function AuthenticatedWorkspace() {
   const { profile, isAdmin } = useAuth();
@@ -109,85 +134,87 @@ function AuthenticatedWorkspace() {
       urgentFollowUpCount={urgentFollowUpCount}
       teamSettings={teamSettings}
     >
-      <Routes>
-        <Route
-          path="/dashboard"
-          element={
-            <DashboardPage
-              prospects={prospects}
-              members={members}
-              teamSettings={teamSettings}
-              loading={loading}
-              error={error}
-              onRefresh={refresh}
-              onOpenAddProspect={handleOpenAddProspect}
-              onEditProspect={handleEditProspect}
-              onDeleteProspect={(p) => setDeleteTarget(p)}
-              onQuickStatusChange={handleQuickStatusChange}
-            />
-          }
-        />
-        <Route
-          path="/prospects"
-          element={
-            <ProspectsPage
-              prospects={prospects}
-              members={members}
-              loading={loading}
-              onOpenAddProspect={handleOpenAddProspect}
-              onEditProspect={handleEditProspect}
-              onDeleteProspect={(p) => setDeleteTarget(p)}
-              onQuickStatusChange={handleQuickStatusChange}
-            />
-          }
-        />
-        <Route
-          path="/follow-ups"
-          element={
-            <FollowUpsPage
-              prospects={prospects}
-              onEditProspect={handleEditProspect}
-              onRefresh={refresh}
-            />
-          }
-        />
-        <Route
-          path="/pipeline"
-          element={
-            <PipelinePage
-              prospects={prospects}
-              onEditProspect={handleEditProspect}
-              onQuickStatusChange={handleQuickStatusChange}
-            />
-          }
-        />
-        <Route
-          path="/members"
-          element={
-            <MembersPage
-              members={members}
-              prospects={prospects}
-              loading={loading}
-              onRefresh={refresh}
-            />
-          }
-        />
-        <Route
-          path="/reports"
-          element={
-            <ReportsPage
-              prospects={prospects}
-              members={members}
-              teamSettings={teamSettings}
-            />
-          }
-        />
-        <Route
-          path="/settings"
-          element={<SettingsPage teamSettings={teamSettings} onRefresh={refresh} />}
-        />
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
-      </Routes>
+      <Suspense fallback={<RouteFallback />}>
+        <Routes>
+          <Route
+            path="/dashboard"
+            element={
+              <DashboardPage
+                prospects={prospects}
+                members={members}
+                teamSettings={teamSettings}
+                loading={loading}
+                error={error}
+                onRefresh={refresh}
+                onOpenAddProspect={handleOpenAddProspect}
+                onEditProspect={handleEditProspect}
+                onDeleteProspect={(p) => setDeleteTarget(p)}
+                onQuickStatusChange={handleQuickStatusChange}
+              />
+            }
+          />
+          <Route
+            path="/prospects"
+            element={
+              <ProspectsPage
+                prospects={prospects}
+                members={members}
+                loading={loading}
+                onOpenAddProspect={handleOpenAddProspect}
+                onEditProspect={handleEditProspect}
+                onDeleteProspect={(p) => setDeleteTarget(p)}
+                onQuickStatusChange={handleQuickStatusChange}
+              />
+            }
+          />
+          <Route
+            path="/follow-ups"
+            element={
+              <FollowUpsPage
+                prospects={prospects}
+                onEditProspect={handleEditProspect}
+                onRefresh={refresh}
+              />
+            }
+          />
+          <Route
+            path="/pipeline"
+            element={
+              <PipelinePage
+                prospects={prospects}
+                onEditProspect={handleEditProspect}
+                onQuickStatusChange={handleQuickStatusChange}
+              />
+            }
+          />
+          <Route
+            path="/members"
+            element={
+              <MembersPage
+                members={members}
+                prospects={prospects}
+                loading={loading}
+                onRefresh={refresh}
+              />
+            }
+          />
+          <Route
+            path="/reports"
+            element={
+              <ReportsPage
+                prospects={prospects}
+                members={members}
+                teamSettings={teamSettings}
+              />
+            }
+          />
+          <Route
+            path="/settings"
+            element={<SettingsPage teamSettings={teamSettings} onRefresh={refresh} />}
+          />
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        </Routes>
+      </Suspense>
 
       <ProspectFormModal
         open={prospectModalOpen}
@@ -217,26 +244,28 @@ export function App() {
     <ToastProvider>
       <AuthProvider>
         <BrowserRouter>
-          <Routes>
-            <Route path="/login" element={<LoginPage />} />
-            <Route
-              path="/change-password"
-              element={
-                <ProtectedRoute allowPasswordChangePending>
-                  <ChangePasswordPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route path="/unauthorized" element={<UnauthorizedPage />} />
-            <Route
-              path="/*"
-              element={
-                <ProtectedRoute>
-                  <AuthenticatedWorkspace />
-                </ProtectedRoute>
-              }
-            />
-          </Routes>
+          <Suspense fallback={<RouteFallback />}>
+            <Routes>
+              <Route path="/login" element={<LoginPage />} />
+              <Route
+                path="/change-password"
+                element={
+                  <ProtectedRoute allowPasswordChangePending>
+                    <ChangePasswordPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route path="/unauthorized" element={<UnauthorizedPage />} />
+              <Route
+                path="/*"
+                element={
+                  <ProtectedRoute>
+                    <AuthenticatedWorkspace />
+                  </ProtectedRoute>
+                }
+              />
+            </Routes>
+          </Suspense>
         </BrowserRouter>
       </AuthProvider>
     </ToastProvider>

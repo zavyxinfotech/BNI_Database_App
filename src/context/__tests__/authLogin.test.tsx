@@ -207,4 +207,48 @@ describe('AuthContext signIn flow', () => {
 
     expect(await screen.findByText('Change Password Screen')).toBeInTheDocument();
   });
+
+  it('allows ordinary members (not just admin) to access /change-password', async () => {
+    const memberProfile = {
+      id: 'u-member',
+      full_name: 'Vimal Kumar V',
+      mobile: '9942920082',
+      email: null,
+      role: 'member',
+      active: true,
+      must_change_password: false,
+      created_at: '2026-12-09T00:00:00Z',
+      updated_at: '2026-12-09T00:00:00Z',
+    };
+
+    mockGetSession.mockResolvedValue({
+      data: { session: { user: { id: 'u-member' } } },
+    });
+    mockFrom.mockReturnValue({
+      select: () => ({
+        eq: () => ({
+          maybeSingle: async () => ({ data: memberProfile, error: null }),
+        }),
+      }),
+    });
+
+    render(
+      <AuthProvider>
+        <MemoryRouter initialEntries={['/change-password']}>
+          <Routes>
+            <Route
+              path="/change-password"
+              element={
+                <ProtectedRoute allowPasswordChangePending>
+                  <div>Member Change Password Allowed</div>
+                </ProtectedRoute>
+              }
+            />
+          </Routes>
+        </MemoryRouter>
+      </AuthProvider>
+    );
+
+    expect(await screen.findByText('Member Change Password Allowed')).toBeInTheDocument();
+  });
 });

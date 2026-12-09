@@ -40,9 +40,9 @@ export function Modal({
       }}
     >
       <div
-        className={`w-full ${maxWidthClass} glass-modal-surface rounded-t-2xl sm:rounded-2xl max-h-[92vh] flex flex-col overflow-hidden`}
+        className={`w-full ${maxWidthClass} glass-form-surface rounded-t-2xl sm:rounded-2xl max-h-[92vh] flex flex-col overflow-hidden`}
       >
-        <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-[#E4DCF0] bg-white/70">
+        <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-white/60 bg-white/40">
           <div>
             <h2 id="modal-title" className="text-base sm:text-lg font-semibold text-[#1F1A17]">
               {title}

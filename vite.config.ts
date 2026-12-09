@@ -62,6 +62,19 @@ function cspPlugin(): Plugin {
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), cspPlugin()],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+          'supabase-vendor': ['@supabase/supabase-js'],
+          'form-vendor': ['react-hook-form', '@hookform/resolvers', 'zod'],
+          'icons-vendor': ['lucide-react'],
+          'date-vendor': ['date-fns'],
+        },
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
     globals: true,

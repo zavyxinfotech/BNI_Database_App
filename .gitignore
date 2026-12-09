@@ -8,3 +8,4 @@ dist-ssr
 supabase/.temp
 supabase/seed/.seed-credentials.local.json
 *.tsbuildinfo
+*.zip

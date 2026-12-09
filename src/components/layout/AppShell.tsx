@@ -235,9 +235,9 @@ export function AppShell({
         </div>
       </header>
 
-      {/* Main Body: Desktop Sidebar + Content */}
-      <div className="flex-1 max-w-[1440px] w-full mx-auto flex">
-        <aside className="hidden lg:flex lg:flex-col lg:w-60 shrink-0 border-r border-[#E4DCF0] bg-white/65 backdrop-blur-md px-3 py-5">
+      {/* Main Body: Stationary Desktop Sidebar + Independently Scrolling Content */}
+      <div className="flex-1 max-w-[1440px] w-full mx-auto flex items-start">
+        <aside className="hidden lg:flex lg:flex-col lg:w-60 shrink-0 lg:sticky lg:top-14 lg:h-[calc(100vh-3.5rem)] lg:overflow-y-auto border-r border-[#E4DCF0] bg-white/65 backdrop-blur-md px-3 py-5">
           <nav className="space-y-1" aria-label="Main navigation">
             {navItems.map((item) => renderNavLink(item))}
           </nav>
@@ -290,10 +290,10 @@ export function AppShell({
         </div>
       )}
 
-      {/* Mobile Bottom Navigation */}
+      {/* Mobile Bottom Navigation with iOS safe-area inset */}
       <nav
         aria-label="Mobile bottom navigation"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-[#E6DFD5] px-1 py-1 grid grid-cols-5"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E4DCF0] px-1 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] grid grid-cols-5"
       >
         <NavLink
           to="/dashboard"

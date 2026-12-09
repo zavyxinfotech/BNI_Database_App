@@ -58,24 +58,15 @@ export function ChangePasswordPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F5] overflow-x-hidden">
-      <header className="bg-[#7D1928] text-white px-4 py-3.5 border-b border-[#63121E]">
+    <div className="min-h-screen flex flex-col app-lavender-stage overflow-x-hidden">
+      <header className="sticky top-0 z-20 bg-[#7D1928] text-white px-4 py-3.5 border-b border-[#63121E] shadow-[0_4px_16px_-6px_rgba(63,10,20,0.4)]">
         <div className="max-w-5xl mx-auto flex items-center justify-center">
           <BrandMark />
         </div>
       </header>
 
-      <main className="login-tiled-stage relative flex-1 flex items-center justify-center px-4 py-10 overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="login-glow-orb pointer-events-none absolute -top-20 -left-20 h-72 w-72 rounded-full bg-[#C084FC]/25 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="login-glow-orb pointer-events-none absolute -bottom-24 right-4 h-80 w-80 rounded-full bg-[#F472B6]/20 blur-3xl"
-        />
-
-        <div className="login-glass-card relative z-10 w-full max-w-md rounded-2xl border border-white/85 p-6 sm:p-8">
+      <main className="relative flex-1 flex items-center justify-center px-4 py-8 sm:py-10 overflow-hidden">
+        <div className="glass-form-surface relative z-10 w-full max-w-md rounded-2xl p-6 sm:p-8">
           <div className="flex items-center gap-3 mb-5">
             <div className="h-10 w-10 rounded-xl bg-[#F6EAEC] text-[#7D1928] flex items-center justify-center shrink-0">
               {isForced ? <ShieldCheck className="h-5 w-5" /> : <KeyRound className="h-5 w-5" />}

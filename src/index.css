@@ -19,7 +19,7 @@
 
   html {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    font-size: 16.5px;
+    font-size: 16px;
     background-color: var(--bni-lavender-bg);
     color: var(--bni-ink);
     overflow-x: hidden;
@@ -27,7 +27,7 @@
 
   @media (min-width: 640px) {
     html {
-      font-size: 17px;
+      font-size: 16.5px;
     }
   }
 
@@ -64,107 +64,69 @@
     radial-gradient(at 50% 88%, rgba(125, 25, 40, 0.06) 0px, transparent 52%);
 }
 
-/* Glassmorphic surfaces for Login, Modals, and Dashboard Panels */
+/* Glassmorphic surfaces for Dashboard Panels & KPI Cards */
 .glass-panel {
-  background: rgba(255, 255, 255, 0.84);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 12px 32px -16px rgba(59, 32, 92, 0.16);
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  box-shadow: 0 10px 26px -16px rgba(59, 32, 92, 0.14);
 }
 
 .glass-kpi-card {
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.92) 0%, rgba(246, 241, 253, 0.86) 100%);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.86) 0%, rgba(246, 241, 253, 0.78) 100%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(226, 217, 243, 0.9);
+  box-shadow: 0 8px 20px -14px rgba(59, 32, 92, 0.14);
+}
+
+/* Minimal transparent glassmorphism for Login, Change Password, Add Prospect, Add Member forms */
+.glass-form-surface {
+  background: rgba(255, 255, 255, 0.58);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(226, 217, 243, 0.95);
-  box-shadow: 0 10px 24px -16px rgba(59, 32, 92, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 14px 34px -18px rgba(49, 27, 68, 0.2);
 }
 
-.glass-modal-surface {
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(226, 217, 243, 0.95);
-  box-shadow: 0 24px 54px -20px rgba(45, 22, 74, 0.28);
+/* Subtle rocket float (reduced intensity and speed) */
+.rocket-gentle-float {
+  animation: rocketGentleFloat 8s ease-in-out infinite;
 }
 
-/* Login page geometric tiled surface & cinematic motion */
-.login-tiled-stage {
-  background-color: #f3eff7;
-  background-image:
-    linear-gradient(135deg, rgba(168, 85, 247, 0.06) 25%, transparent 25%),
-    linear-gradient(225deg, rgba(236, 72, 153, 0.05) 25%, transparent 25%),
-    linear-gradient(315deg, rgba(125, 25, 40, 0.04) 25%, transparent 25%),
-    linear-gradient(45deg, rgba(255, 255, 255, 0.65) 25%, #f6f3f9 25%);
-  background-size: 96px 96px;
-  background-position: 0 0, 48px 0, 48px -48px, 0 48px;
-  animation: loginTileDrift 36s linear infinite;
-}
-
-.login-glass-card {
-  background: rgba(255, 255, 255, 0.84);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 18px 42px -18px rgba(49, 27, 68, 0.22);
-  animation: loginCardEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.login-shield-float {
-  animation: loginShieldFloat 5.5s ease-in-out infinite;
-}
-
-.login-glow-orb {
-  animation: loginGlowPulse 6s ease-in-out infinite;
-}
-
-@keyframes loginTileDrift {
-  0% {
-    background-position: 0 0, 48px 0, 48px -48px, 0 48px;
-  }
-  100% {
-    background-position: 96px 96px, 144px 96px, 144px 48px, 96px 144px;
-  }
-}
-
-@keyframes loginShieldFloat {
+@keyframes rocketGentleFloat {
   0%,
   100% {
     transform: translateY(0px);
   }
   50% {
-    transform: translateY(-10px);
+    transform: translateY(-4px);
   }
 }
 
-@keyframes loginCardEnter {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+/* Smooth scroll-reveal animations */
+.reveal-section {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@keyframes loginGlowPulse {
-  0%,
-  100% {
-    opacity: 0.45;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.72;
-    transform: scale(1.06);
-  }
+.reveal-section.is-visible {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .login-tiled-stage,
-  .login-glass-card,
-  .login-shield-float,
-  .login-glow-orb {
+  .rocket-gentle-float {
     animation: none !important;
+  }
+
+  .reveal-section {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
 }
