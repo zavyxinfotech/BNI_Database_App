@@ -20,6 +20,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { getInitials } from '../../lib/formatters';
 import type { TeamSettings } from '../../types/crm';
+import { BrandMark } from './BrandMark';
 import { Footer } from './Footer';
 
 interface AppShellProps {
@@ -136,18 +137,8 @@ export function AppShell({
               <Menu className="h-5 w-5" />
             </button>
 
-            <NavLink to="/dashboard" className="flex items-center gap-2.5 min-w-0 whitespace-nowrap">
-              <img
-                src="/bni-logo-white.png"
-                alt="BNI"
-                className="h-6 sm:h-7 w-auto object-contain shrink-0"
-              />
-              <span className="text-sm font-semibold tracking-wide truncate">
-                TYCOON <span className="text-white/50 font-normal mx-1">|</span>{' '}
-                <span className="font-medium text-white/90 text-xs sm:text-sm hidden sm:inline">
-                  Growth Team CRM
-                </span>
-              </span>
+            <NavLink to="/dashboard" className="flex items-center min-w-0">
+              <BrandMark compact />
             </NavLink>
           </div>
 
@@ -264,15 +255,8 @@ export function AppShell({
           />
           <div className="relative w-72 max-w-[85vw] bg-[#FDFBF8] h-full border-r border-[#E6DFD5] flex flex-col p-4 z-10">
             <div className="flex items-center justify-between pb-4 border-b border-[#E6DFD5]">
-              <div className="flex items-center gap-2 min-w-0 whitespace-nowrap bg-[#7D1928] text-white px-2.5 py-1.5 rounded-lg">
-                <img
-                  src="/bni-logo-white.png"
-                  alt="BNI"
-                  className="h-5 w-auto object-contain shrink-0"
-                />
-                <span className="text-xs font-semibold tracking-wide truncate">
-                  TYCOON | Growth Team CRM
-                </span>
+              <div className="flex items-center gap-2.5 bg-[#7D1928] px-3 py-2 rounded-lg">
+                <BrandMark compact />
               </div>
               <button
                 type="button"

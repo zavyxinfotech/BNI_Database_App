@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Lock, Phone, AlertTriangle } from 'lucide-react';
-import { LoginIllustration } from '../components/auth/LoginIllustration';
+import { AlertTriangle, Eye, EyeOff, Lock, Phone } from 'lucide-react';
+import securityShieldImg from '../assets/security-shield.png';
+import { BrandMark } from '../components/layout/BrandMark';
 import { Footer } from '../components/layout/Footer';
 import { useAuth } from '../context/AuthContext';
 import { isSupabaseConfigured } from '../lib/supabase';
@@ -47,57 +48,52 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col overflow-x-hidden bg-[#F5F4FA]">
-      {/* BNI Burgundy Top Header */}
-      <header className="bg-[#7D1928] text-white px-4 sm:px-6 h-14 flex items-center border-b border-[#63121E] relative z-10">
-        <div className="max-w-6xl w-full mx-auto flex items-center justify-center sm:justify-start gap-2.5 whitespace-nowrap">
-          <img
-            src="/bni-logo-white.png"
-            alt="BNI"
-            className="h-6 sm:h-7 w-auto object-contain shrink-0"
-          />
-          <span className="text-sm sm:text-base font-semibold tracking-wide">
-            TYCOON <span className="text-white/50 font-normal mx-1">|</span>{' '}
-            <span className="font-medium text-white/90 text-xs sm:text-sm">Growth Team CRM</span>
-          </span>
+    <div className="min-h-screen flex flex-col bg-[#FAF8F5] overflow-x-hidden">
+      {/* Top BNI Burgundy Header */}
+      <header className="bg-[#7D1928] text-white px-4 py-3.5 border-b border-[#63121E] relative z-20">
+        <div className="max-w-5xl mx-auto flex items-center justify-center">
+          <BrandMark />
         </div>
       </header>
 
-      {/* Geometric Background & Split Composition */}
-      <main className="relative flex-1 flex items-center justify-center px-4 py-6 sm:py-10 overflow-hidden">
-        {/* Subtle CSS geometric grid & soft purple/pink accents */}
+      {/* Tiled Geometric Stage */}
+      <main className="login-tiled-stage relative flex-1 flex items-center justify-center px-4 py-6 sm:py-10 overflow-hidden">
+        {/* Subtle Decorative Purple / Pink Ambient Accents */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{
-            backgroundImage:
-              'linear-gradient(135deg, rgba(255,255,255,0.72) 0%, rgba(239,237,248,0.85) 50%, rgba(246,238,249,0.9) 100%), linear-gradient(to right, rgba(167,139,250,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(167,139,250,0.12) 1px, transparent 1px)',
-            backgroundSize: '100% 100%, 56px 56px, 56px 56px',
-          }}
+          className="login-glow-orb pointer-events-none absolute -top-20 -left-20 h-72 w-72 rounded-full bg-[#C084FC]/25 blur-3xl"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-20 -left-16 h-72 w-72 rounded-full bg-[#C4B5FD]/25 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 right-8 h-80 w-80 rounded-full bg-[#F9A8D4]/25 blur-3xl"
+          className="login-glow-orb pointer-events-none absolute -bottom-24 right-4 h-80 w-80 rounded-full bg-[#F472B6]/20 blur-3xl"
         />
 
-        <div className="relative z-10 max-w-5xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-10">
-          {/* Illustration: above card on mobile, right side on desktop */}
-          <div className="order-1 lg:order-2 lg:col-span-6 flex justify-center">
-            <LoginIllustration />
+        <div className="relative z-10 max-w-5xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+          {/* Security Shield Illustration (top on mobile, right on desktop) */}
+          <div className="order-1 lg:order-2 lg:col-span-6 flex items-center justify-center">
+            <div className="relative flex items-center justify-center w-full max-w-[220px] sm:max-w-[280px] lg:max-w-[420px]">
+              <div
+                aria-hidden="true"
+                className="login-glow-orb absolute inset-6 rounded-full bg-gradient-to-tr from-[#A855F7]/25 via-[#EC4899]/20 to-transparent blur-2xl"
+              />
+              <img
+                src={securityShieldImg}
+                alt="Secure member authentication shield"
+                loading="eager"
+                decoding="async"
+                className="login-shield-float relative w-full h-auto max-h-[190px] sm:max-h-[240px] lg:max-h-[410px] object-contain drop-shadow-[0_18px_28px_rgba(67,38,94,0.18)] select-none"
+              />
+            </div>
           </div>
 
-          {/* Glass-like Login Card */}
+          {/* Glass-like Login Card (bottom on mobile, left on desktop) */}
           <div className="order-2 lg:order-1 lg:col-span-6 flex justify-center lg:justify-start">
-            <div className="w-full max-w-md rounded-2xl bg-white/85 backdrop-blur-md border border-white/80 shadow-[0_18px_45px_rgba(31,26,23,0.08)] p-6 sm:p-8">
-              <div className="mb-5">
-                <h1 className="text-xl sm:text-2xl font-semibold text-[#1F1A17]">
+            <div className="login-glass-card w-full max-w-[420px] rounded-2xl border border-white/85 p-5 sm:p-8">
+              <div className="mb-5 sm:mb-6">
+                <h1 className="text-xl sm:text-2xl font-bold text-[#1F1A17] tracking-tight">
                   Member Sign In
                 </h1>
-                <p className="text-sm text-[#6E655F] mt-1">
+                <p className="text-sm text-[#5E554F] mt-1">
                   Sign in with your registered mobile number and password.
                 </p>
               </div>
@@ -189,7 +185,7 @@ export function LoginPage() {
         </div>
       </main>
 
-      <Footer className="relative z-10" />
+      <Footer />
     </div>
   );
 }

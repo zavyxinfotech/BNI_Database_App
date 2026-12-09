@@ -166,10 +166,11 @@ describe('RBAC, UI/UX, Sidebar Goal, Connected By & Footer', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByAltText('BNI')).toHaveAttribute('src', '/bni-logo-white.png');
     expect(screen.getByLabelText('Mobile Number')).toHaveAttribute('type', 'tel');
     expect(screen.queryByText(/or email/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/supabase\.co/i)).not.toBeInTheDocument();
+    expect(screen.getByAltText('BNI')).toBeInTheDocument();
+    expect(screen.getByAltText('Secure member authentication shield')).toBeInTheDocument();
 
     expect(
       screen.getByText('© 2026 BNI Tycoon Growth Team. All rights reserved.')
@@ -178,7 +179,7 @@ describe('RBAC, UI/UX, Sidebar Goal, Connected By & Footer', () => {
     expect(link).toHaveAttribute('href', 'https://zavyx.in/');
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-    expect(link.className).toContain('text-[#1B365D]');
+    expect(link).toHaveClass('text-[#0F2C59]');
   });
 
   it('renders Our Goal card in AppShell sidebar and branded footer', () => {

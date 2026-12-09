@@ -5,14 +5,14 @@ interface FooterProps {
 export function Footer({ className = '' }: FooterProps) {
   return (
     <footer
-      className={`border-t border-[#E6DFD5] bg-[#FDFBF8]/95 px-3 sm:px-6 py-3 text-center text-[11px] sm:text-xs leading-snug text-[#5C544E] font-['Roboto',sans-serif] ${className}`}
+      className={`border-t border-[#E6DFD5] bg-[#FDFBF8]/95 px-3 sm:px-4 py-3 text-center text-[11px] sm:text-xs leading-snug text-[#6E655F] font-['Roboto',sans-serif] ${className}`}
     >
-      <p className="sm:whitespace-nowrap">
+      <p className="max-w-full break-words">
         <span>© 2026 BNI Tycoon Growth Team. All rights reserved.</span>
-        <span className="mx-1.5 text-[#9E948B]" aria-hidden="true">
+        <span className="hidden sm:inline mx-1.5 text-[#C2B8AC]" aria-hidden="true">
           |
         </span>
-        <span className="inline-block">
+        <span className="block sm:inline mt-0.5 sm:mt-0">
           Developed with{' '}
           <span className="text-[#7D1928]" aria-label="love">
             ♥
@@ -22,7 +22,7 @@ export function Footer({ className = '' }: FooterProps) {
             href="https://zavyx.in/"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-semibold text-[#1B365D] underline decoration-[#1B365D]/40 underline-offset-2 hover:opacity-85"
+            className="font-semibold text-[#0F2C59] underline decoration-[#0F2C59]/35 underline-offset-2 hover:text-[#7D1928] hover:decoration-[#7D1928]"
           >
             ZAVYX InfTech
           </a>

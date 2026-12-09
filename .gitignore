@@ -2,10 +2,9 @@ node_modules
 dist
 dist-ssr
 *.local
-*.tsbuildinfo
 .env
 .env.local
 .env.*.local
-*.tsbuildinfo
 supabase/.temp
 supabase/seed/.seed-credentials.local.json
+*.tsbuildinfo
