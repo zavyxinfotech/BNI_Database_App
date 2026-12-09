@@ -48,9 +48,9 @@ function RouteFallback() {
 }
 
 function AuthenticatedWorkspace() {
-  const { profile, isAdmin } = useAuth();
+  const { profile } = useAuth();
   const { showToast } = useToast();
-  const { prospects, members, teamSettings, loading, error, refresh } = useCrmData();
+  const { prospects, members, teamSettings, loading, refreshing, error, refresh } = useCrmData();
 
   const [prospectModalOpen, setProspectModalOpen] = useState(false);
   const [editingProspect, setEditingProspect] = useState<Prospect | null>(null);
@@ -109,7 +109,7 @@ function AuthenticatedWorkspace() {
   };
 
   const handleConfirmDelete = async () => {
-    if (!deleteTarget || !isAdmin) return;
+    if (!deleteTarget || !profile) return;
     setDeleting(true);
     try {
       const { error: delErr } = await supabase
@@ -144,6 +144,7 @@ function AuthenticatedWorkspace() {
                 members={members}
                 teamSettings={teamSettings}
                 loading={loading}
+                refreshing={refreshing}
                 error={error}
                 onRefresh={refresh}
                 onOpenAddProspect={handleOpenAddProspect}

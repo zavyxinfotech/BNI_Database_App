@@ -254,7 +254,7 @@ export function ProspectFormModal({
           </div>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label htmlFor="prospect_name" className="block text-xs font-medium text-[#1F1A17] mb-1">
               Prospect / owner name <span className="text-[#7D1928]">*</span>
@@ -264,7 +264,7 @@ export function ProspectFormModal({
               type="text"
               {...register('prospect_name')}
               placeholder="Full name"
-              className="w-full min-h-[42px] rounded-lg border border-[#DCD3C7] bg-white px-3 text-sm focus:outline-none focus:border-[#7D1928]"
+              className="crm-input"
             />
             {errors.prospect_name && (
               <p className="mt-1 text-xs text-[#7D1928]">{errors.prospect_name.message}</p>
@@ -280,7 +280,7 @@ export function ProspectFormModal({
               type="text"
               {...register('company_name')}
               placeholder="Business or firm name"
-              className="w-full min-h-[42px] rounded-lg border border-[#DCD3C7] bg-white px-3 text-sm focus:outline-none focus:border-[#7D1928]"
+              className="crm-input"
             />
           </div>
 
@@ -296,7 +296,7 @@ export function ProspectFormModal({
               type="text"
               {...register('business_category')}
               placeholder="e.g. Chartered Accountant, Architecture"
-              className="w-full min-h-[42px] rounded-lg border border-[#DCD3C7] bg-white px-3 text-sm focus:outline-none focus:border-[#7D1928]"
+              className="crm-input"
             />
             {errors.business_category && (
               <p className="mt-1 text-xs text-[#7D1928]">{errors.business_category.message}</p>
@@ -312,7 +312,7 @@ export function ProspectFormModal({
               type="tel"
               {...register('mobile')}
               placeholder="+91 9876543210"
-              className="w-full min-h-[42px] rounded-lg border border-[#DCD3C7] bg-white px-3 text-sm focus:outline-none focus:border-[#7D1928]"
+              className="crm-input"
             />
             {errors.mobile && (
               <p className="mt-1 text-xs text-[#7D1928]">{errors.mobile.message}</p>
@@ -327,7 +327,7 @@ export function ProspectFormModal({
               id="connected_by"
               disabled={!isAdmin}
               {...register('connected_by')}
-              className="w-full min-h-[42px] rounded-lg border border-[#DCD3C7] bg-white px-3 text-sm disabled:bg-[#FAF8F5] disabled:text-[#6E655F] focus:outline-none focus:border-[#7D1928]"
+              className="crm-input"
             >
               {activeMembers.map((m) => (
                 <option key={m.id} value={m.id}>
@@ -349,7 +349,7 @@ export function ProspectFormModal({
             <select
               id="status"
               {...register('status')}
-              className="w-full min-h-[42px] rounded-lg border border-[#DCD3C7] bg-white px-3 text-sm focus:outline-none focus:border-[#7D1928]"
+              className="crm-input"
             >
               {PROSPECT_STATUSES.map((s) => (
                 <option key={s.value} value={s.value}>
@@ -370,7 +370,7 @@ export function ProspectFormModal({
               id="last_contact_date"
               type="date"
               {...register('last_contact_date')}
-              className="w-full min-h-[42px] rounded-lg border border-[#DCD3C7] bg-white px-3 text-sm focus:outline-none focus:border-[#7D1928]"
+              className="crm-input"
             />
           </div>
 
@@ -385,11 +385,11 @@ export function ProspectFormModal({
               id="next_follow_up_date"
               type="date"
               {...register('next_follow_up_date')}
-              className="w-full min-h-[42px] rounded-lg border border-[#DCD3C7] bg-white px-3 text-sm focus:outline-none focus:border-[#7D1928]"
+              className="crm-input"
             />
           </div>
 
-          <div className="md:col-span-2">
+          <div className="sm:col-span-2">
             <label
               htmlFor="visitor_meeting_date"
               className="block text-xs font-medium text-[#1F1A17] mb-1"
@@ -400,11 +400,11 @@ export function ProspectFormModal({
               id="visitor_meeting_date"
               type="date"
               {...register('visitor_meeting_date')}
-              className="w-full min-h-[42px] rounded-lg border border-[#DCD3C7] bg-white px-3 text-sm focus:outline-none focus:border-[#7D1928]"
+              className="crm-input"
             />
           </div>
 
-          <div className="md:col-span-2">
+          <div className="sm:col-span-2">
             <label htmlFor="notes" className="block text-xs font-medium text-[#1F1A17] mb-1">
               Notes / next action
             </label>
@@ -413,7 +413,7 @@ export function ProspectFormModal({
               rows={3}
               {...register('notes')}
               placeholder="What was discussed? What is the next step?"
-              className="w-full rounded-lg border border-[#DCD3C7] bg-white px-3 py-2.5 text-sm focus:outline-none focus:border-[#7D1928]"
+              className="crm-input !min-h-[84px] py-2.5"
             />
           </div>
         </div>

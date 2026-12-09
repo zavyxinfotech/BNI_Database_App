@@ -51,27 +51,25 @@ Deno.serve(async (req) => {
       return jsonResponse({ error: 'Server configuration incomplete' }, 500);
     }
 
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader) {
-      return jsonResponse({ error: 'Missing authorization header' }, 401);
-    }
-
-    // Verify caller identity using their JWT
-    const userClient = createClient(supabaseUrl, anonKey, {
-      global: { headers: { Authorization: authHeader } },
-    });
-    const {
-      data: { user: caller },
-      error: authError,
-    } = await userClient.auth.getUser();
-
-    if (authError || !caller) {
-      return jsonResponse({ error: 'Invalid or expired session' }, 401);
+    const authHeader = req.headers.get('Authorization') ?? '';
+    const jwt = authHeader.replace(/^Bearer\s+/i, '').trim();
+    if (!jwt) {
+      return jsonResponse({ error: 'Missing authorization token' }, 401);
     }
 
     const adminClient = createClient(supabaseUrl, serviceRoleKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
+
+    // Verify caller identity directly via Supabase Auth using their JWT
+    const {
+      data: { user: caller },
+      error: authError,
+    } = await adminClient.auth.getUser(jwt);
+
+    if (authError || !caller) {
+      return jsonResponse({ error: 'Invalid or expired session' }, 401);
+    }
 
     // Verify caller is an active admin in profiles
     const { data: callerProfile, error: profileErr } = await adminClient
@@ -84,7 +82,12 @@ Deno.serve(async (req) => {
       return jsonResponse({ error: 'Forbidden: Admin privileges required' }, 403);
     }
 
-    const payload = await req.json();
+    let payload: Record<string, unknown>;
+    try {
+      payload = (await req.json()) as Record<string, unknown>;
+    } catch {
+      return jsonResponse({ error: 'Invalid JSON request body' }, 400);
+    }
     const { action } = payload ?? {};
 
     if (action === 'create') {
@@ -132,7 +135,8 @@ Deno.serve(async (req) => {
         }
       }
 
-      const tempPassword = providedPassword || generateTempPassword(12);
+      const tempPassword =
+        providedPassword || (role === 'admin' ? generateTempPassword(12) : mobile);
       const authEmail = email || `${mobile}@member.bnitycoon.local`;
 
       const { data: createdUser, error: createUserErr } = await adminClient.auth.admin.createUser({
@@ -281,12 +285,44 @@ Deno.serve(async (req) => {
         return jsonResponse({ error: 'Member id is required' }, 400);
       }
 
-      const providedPassword = payload.new_password ? String(payload.new_password) : '';
-      if (providedPassword && providedPassword.length < 8) {
-        return jsonResponse({ error: 'Password must be at least 8 characters' }, 400);
+      const { data: targetMember, error: targetErr } = await adminClient
+        .from('profiles')
+        .select('id, mobile, role')
+        .eq('id', memberId)
+        .maybeSingle();
+
+      if (targetErr || !targetMember) {
+        return jsonResponse({ error: 'Member not found' }, 404);
       }
 
-      const tempPassword = providedPassword || generateTempPassword(12);
+      const mode = String(payload.mode ?? 'random');
+      const providedPassword = payload.new_password ? String(payload.new_password).trim() : '';
+
+      let tempPassword = '';
+      let mustChangePassword = true;
+
+      if (mode === 'mobile') {
+        if (targetMember.role === 'admin') {
+          return jsonResponse(
+            { error: 'Admin password cannot be reset to a mobile number' },
+            400
+          );
+        }
+        const mobileDigits = normalizeMobile(String(targetMember.mobile ?? ''));
+        if (mobileDigits.length < 8) {
+          return jsonResponse({ error: 'Member mobile number is invalid for password reset' }, 400);
+        }
+        tempPassword = mobileDigits;
+        mustChangePassword = false;
+      } else if (providedPassword) {
+        if (providedPassword.length < 8) {
+          return jsonResponse({ error: 'Password must be at least 8 characters' }, 400);
+        }
+        tempPassword = providedPassword;
+      } else {
+        tempPassword = generateTempPassword(12);
+      }
+
       const { error: resetErr } = await adminClient.auth.admin.updateUserById(memberId, {
         password: tempPassword,
       });
@@ -297,7 +333,7 @@ Deno.serve(async (req) => {
 
       await adminClient
         .from('profiles')
-        .update({ must_change_password: true })
+        .update({ must_change_password: mustChangePassword })
         .eq('id', memberId);
 
       await adminClient.from('activity_logs').insert({
@@ -305,10 +341,14 @@ Deno.serve(async (req) => {
         action: 'member_password_reset',
         entity_type: 'profile',
         entity_id: memberId,
-        metadata: { must_change_password: true },
+        metadata: { must_change_password: mustChangePassword, mode },
       });
 
-      return jsonResponse({ success: true, temporaryPassword: tempPassword });
+      return jsonResponse({
+        success: true,
+        temporaryPassword: tempPassword,
+        mustChangePassword,
+      });
     }
 
     return jsonResponse({ error: 'Unknown action' }, 400);

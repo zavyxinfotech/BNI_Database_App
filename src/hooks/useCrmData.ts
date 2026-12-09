@@ -8,9 +8,11 @@ export function useCrmData() {
   const [members, setMembers] = useState<Profile[]>([]);
   const [teamSettings, setTeamSettings] = useState<TeamSettings | null>(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchAll = useCallback(async () => {
+  const fetchAll = useCallback(async (isRefresh = false) => {
+    if (isRefresh) setRefreshing(true);
     setError(null);
     try {
       const [prospectsRes, membersRes, settingsRes] = await Promise.all([
@@ -38,19 +40,23 @@ export function useCrmData() {
       setError(toSafeUserMessage(err, 'Unable to load CRM data.'));
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchAll();
+    fetchAll(false);
   }, [fetchAll]);
+
+  const refresh = useCallback(() => fetchAll(true), [fetchAll]);
 
   return {
     prospects,
     members,
     teamSettings,
     loading,
+    refreshing,
     error,
-    refresh: fetchAll,
+    refresh,
   };
 }

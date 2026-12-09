@@ -8,7 +8,7 @@ import {
   Search,
   Trash2,
 } from 'lucide-react';
-import { PROSPECT_STATUSES } from '../../constants/statuses';
+import { getStatusConfig, PROSPECT_STATUSES } from '../../constants/statuses';
 import { useAuth } from '../../context/AuthContext';
 import { formatDisplayDate, toTelHref } from '../../lib/formatters';
 import { classifyFollowUp, getTodayIsoDate, sortProspects } from '../../lib/prospectSorting';
@@ -36,7 +36,7 @@ export function ProspectList({
   onQuickStatusChange,
   initialScope = 'all',
 }: ProspectListProps) {
-  const { profile, isAdmin } = useAuth();
+  const { profile } = useAuth();
   const currentUserId = profile?.id ?? '';
 
   const [searchInput, setSearchInput] = useState('');
@@ -58,6 +58,14 @@ export function ProspectList({
 
   const todayIso = getTodayIsoDate();
 
+  const memberNameById = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const m of members) {
+      map.set(m.id, m.full_name);
+    }
+    return map;
+  }, [members]);
+
   const filteredAndSorted = useMemo(() => {
     const filtered = prospects.filter((p) => {
       if (scopeFilter === 'mine' && p.connected_by !== currentUserId) return false;
@@ -76,7 +84,15 @@ export function ProspectList({
         const companyMatch = (p.company_name ?? '').toLowerCase().includes(debouncedSearch);
         const mobileMatch = (p.mobile ?? '').toLowerCase().includes(debouncedSearch);
         const categoryMatch = p.business_category.toLowerCase().includes(debouncedSearch);
-        if (!nameMatch && !companyMatch && !mobileMatch && !categoryMatch) return false;
+        const connectedName = (
+          p.connected_member?.full_name ??
+          memberNameById.get(p.connected_by) ??
+          ''
+        ).toLowerCase();
+        const memberMatch = connectedName.includes(debouncedSearch);
+        if (!nameMatch && !companyMatch && !mobileMatch && !categoryMatch && !memberMatch) {
+          return false;
+        }
       }
 
       return true;
@@ -85,6 +101,7 @@ export function ProspectList({
     return sortProspects(filtered, currentUserId, sortMode, todayIso);
   }, [
     prospects,
+    memberNameById,
     scopeFilter,
     currentUserId,
     todayIso,
@@ -99,8 +116,7 @@ export function ProspectList({
   const safePage = Math.min(page, totalPages);
   const paginated = filteredAndSorted.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
-  const canEditProspect = (p: Prospect) =>
-    isAdmin || p.connected_by === currentUserId || p.created_by === currentUserId;
+  const canEditProspect = (_p: Prospect) => Boolean(currentUserId);
 
   const renderFollowUpBadge = (p: Prospect) => {
     const urgency = classifyFollowUp(p.next_follow_up_date, p.status, todayIso);
@@ -136,9 +152,9 @@ export function ProspectList({
               type="search"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Search prospect, company, category, or mobile..."
+              placeholder="Search prospect, company, category, mobile, or member..."
               aria-label="Search prospects"
-              className="w-full min-h-[40px] rounded-lg border border-[#DCD3C7] bg-white pl-9 pr-3 text-sm text-[#1F1A17] placeholder:text-[#9E948B] focus:outline-none focus:border-[#7D1928]"
+              className="crm-input !pl-9 !min-h-[40px]"
             />
           </div>
 
@@ -177,7 +193,7 @@ export function ProspectList({
               setStatusFilter(e.target.value);
               setPage(1);
             }}
-            className="min-h-[40px] rounded-lg border border-[#DCD3C7] bg-white px-3 text-xs text-[#1F1A17] focus:outline-none focus:border-[#7D1928]"
+            className="crm-input !min-h-[40px] !text-xs"
           >
             <option value="all">All Statuses</option>
             {PROSPECT_STATUSES.map((s) => (
@@ -194,7 +210,7 @@ export function ProspectList({
               setMemberFilter(e.target.value);
               setPage(1);
             }}
-            className="min-h-[40px] rounded-lg border border-[#DCD3C7] bg-white px-3 text-xs text-[#1F1A17] focus:outline-none focus:border-[#7D1928]"
+            className="crm-input !min-h-[40px] !text-xs"
           >
             <option value="all">All Members</option>
             {members
@@ -216,7 +232,7 @@ export function ProspectList({
                 setDateFilter(e.target.value);
                 setPage(1);
               }}
-              className="w-full min-h-[40px] rounded-lg border border-[#DCD3C7] bg-white pl-8 pr-2.5 text-xs text-[#1F1A17] focus:outline-none focus:border-[#7D1928]"
+              className="crm-input !min-h-[40px] !pl-8 !text-xs"
             />
           </div>
 
@@ -224,7 +240,7 @@ export function ProspectList({
             aria-label="Sort prospects"
             value={sortMode}
             onChange={(e) => setSortMode(e.target.value as SortMode)}
-            className="min-h-[40px] rounded-lg border border-[#DCD3C7] bg-white px-3 text-xs text-[#1F1A17] focus:outline-none focus:border-[#7D1928]"
+            className="crm-input !min-h-[40px] !text-xs"
           >
             <option value="smart">Sort: Priority (My Urgent First)</option>
             <option value="follow_up_date">Sort: Next Follow-up Date</option>
@@ -319,10 +335,10 @@ export function ProspectList({
                             onChange={(e) =>
                               onQuickStatusChange(p, e.target.value as ProspectStatus)
                             }
-                            className="rounded-full border border-[#E6DFD5] bg-white px-2 py-1 text-xs font-medium text-[#1F1A17] focus:outline-none focus:border-[#7D1928] cursor-pointer"
+                            className={`rounded-full px-2.5 py-1 text-xs font-medium focus:outline-none focus:border-[#7D1928] cursor-pointer ${getStatusConfig(p.status).badgeClass}`}
                           >
                             {PROSPECT_STATUSES.map((s) => (
-                              <option key={s.value} value={s.value}>
+                              <option key={s.value} value={s.value} className="bg-white text-[#1F1A17]">
                                 {s.label}
                               </option>
                             ))}
@@ -342,29 +358,29 @@ export function ProspectList({
                           {p.mobile && (
                             <a
                               href={toTelHref(p.mobile)}
-                              className="p-2 rounded-lg text-[#6E655F] hover:text-[#7D1928] hover:bg-[#F6EAEC]"
+                              className="p-2 rounded-lg text-[#15803D] hover:bg-[#EAF6EE] shadow-none"
                               aria-label={`Call ${p.prospect_name}`}
                               title="Call prospect"
                             >
-                              <Phone className="h-4 w-4" />
+                              <Phone className="h-4 w-4 text-[#15803D] fill-[#15803D]" />
                             </a>
                           )}
                           {editable && (
                             <button
                               type="button"
                               onClick={() => onEditProspect(p)}
-                              className="p-2 rounded-lg text-[#6E655F] hover:text-[#1F1A17] hover:bg-[#F3EFE9]"
+                              className="p-2 rounded-lg text-[#6E655F] hover:text-[#1F1A17] hover:bg-[#F3EFE9] cursor-pointer"
                               aria-label={`Edit ${p.prospect_name}`}
                               title="Edit prospect"
                             >
                               <Edit3 className="h-4 w-4" />
                             </button>
                           )}
-                          {isAdmin && onDeleteProspect && (
+                          {editable && onDeleteProspect && (
                             <button
                               type="button"
                               onClick={() => onDeleteProspect(p)}
-                              className="p-2 rounded-lg text-[#6E655F] hover:text-[#8B1E2E] hover:bg-[#F7ECEC]"
+                              className="p-2 rounded-lg text-[#6E655F] hover:text-[#8B1E2E] hover:bg-[#F7ECEC] cursor-pointer"
                               aria-label={`Delete ${p.prospect_name}`}
                               title="Delete prospect"
                             >
@@ -388,70 +404,103 @@ export function ProspectList({
               return (
                 <div
                   key={p.id}
-                  className={`p-4 space-y-2.5 ${isMine ? 'bg-[#FDFBFA]' : 'bg-white'}`}
+                  className={`p-4 space-y-3 overflow-hidden ${isMine ? 'bg-[#FDFBFA]' : 'bg-white'}`}
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <h3 className="text-sm font-semibold text-[#1F1A17] truncate">
-                          {p.prospect_name}
-                        </h3>
-                        {isMine && (
-                          <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-[#F6EAEC] text-[#7D1928]">
-                            Yours
-                          </span>
+                  <div className="flex flex-col gap-2">
+                    <div className="flex items-start justify-between gap-2 min-w-0">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <h3 className="text-sm font-semibold text-[#1F1A17] break-words">
+                            {p.prospect_name}
+                          </h3>
+                          {isMine && (
+                            <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-[#F6EAEC] text-[#7D1928] shrink-0">
+                              Yours
+                            </span>
+                          )}
+                        </div>
+                        {p.company_name && (
+                          <p className="text-xs text-[#6E655F] break-words mt-0.5">
+                            {p.company_name}
+                          </p>
                         )}
                       </div>
-                      {p.company_name && (
-                        <p className="text-xs text-[#6E655F] truncate">{p.company_name}</p>
-                      )}
+                      <div className="shrink-0">
+                        {editable && onQuickStatusChange ? (
+                          <select
+                            aria-label={`Change status for ${p.prospect_name}`}
+                            value={p.status}
+                            onChange={(e) =>
+                              onQuickStatusChange(p, e.target.value as ProspectStatus)
+                            }
+                            className={`max-w-[140px] rounded-full px-2.5 py-1 text-xs font-medium focus:outline-none focus:border-[#7D1928] cursor-pointer ${getStatusConfig(p.status).badgeClass}`}
+                          >
+                            {PROSPECT_STATUSES.map((s) => (
+                              <option key={s.value} value={s.value} className="bg-white text-[#1F1A17]">
+                                {s.label}
+                              </option>
+                            ))}
+                          </select>
+                        ) : (
+                          <StatusBadge status={p.status} />
+                        )}
+                      </div>
                     </div>
-                    <StatusBadge status={p.status} />
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 text-xs text-[#4B433E]">
-                    <div>
+                  <div className="grid grid-cols-2 gap-2.5 text-xs text-[#4B433E]">
+                    <div className="min-w-0">
                       <span className="text-[#8E877E] block text-[11px]">Category</span>
-                      <span className="font-medium">{p.business_category}</span>
+                      <span className="font-medium break-words block">{p.business_category}</span>
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <span className="text-[#8E877E] block text-[11px]">Connected By</span>
-                      <span className="font-medium">
+                      <span className="font-medium break-words block">
                         {p.connected_member?.full_name ?? '—'}
                       </span>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 pt-0.5">
-                    <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <div className="min-w-0">
                       <span className="text-[#8E877E] block text-[11px]">Next Follow-up</span>
                       {renderFollowUpBadge(p)}
                     </div>
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1.5 shrink-0">
                       {p.mobile && (
                         <a
                           href={toTelHref(p.mobile)}
-                          className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg border border-[#DCD3C7] text-[#7D1928] bg-white hover:bg-[#F6EAEC]"
+                          className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg border border-[#DCD3C7] text-[#15803D] bg-white hover:bg-[#EAF6EE] shadow-none"
                           aria-label={`Call ${p.prospect_name}`}
                         >
-                          <Phone className="h-4 w-4" />
+                          <Phone className="h-4 w-4 text-[#15803D] fill-[#15803D]" />
                         </a>
                       )}
                       {editable && (
                         <button
                           type="button"
                           onClick={() => onEditProspect(p)}
-                          className="min-h-[44px] px-3 inline-flex items-center gap-1.5 rounded-lg border border-[#DCD3C7] bg-white text-xs font-medium text-[#1F1A17] hover:bg-[#FAF8F5]"
+                          className="min-h-[44px] px-3 inline-flex items-center gap-1.5 rounded-lg border border-[#DCD3C7] bg-white text-xs font-medium text-[#1F1A17] hover:bg-[#FAF8F5] cursor-pointer"
                         >
                           <Edit3 className="h-3.5 w-3.5" />
                           Edit
+                        </button>
+                      )}
+                      {editable && onDeleteProspect && (
+                        <button
+                          type="button"
+                          onClick={() => onDeleteProspect(p)}
+                          className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg border border-[#DCD3C7] bg-white text-[#7D1928] hover:bg-[#F7ECEC] cursor-pointer"
+                          aria-label={`Delete ${p.prospect_name}`}
+                        >
+                          <Trash2 className="h-4 w-4" />
                         </button>
                       )}
                     </div>
                   </div>
 
                   {p.notes && (
-                    <p className="text-xs text-[#6E655F] bg-[#FAF8F5] rounded-lg px-3 py-2 border border-[#EFEAE2]">
+                    <p className="text-xs text-[#6E655F] bg-[#FAF8F5] rounded-lg px-3 py-2 border border-[#EFEAE2] break-words">
                       {p.notes}
                     </p>
                   )}

@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
+import { DonutChart } from '../components/charts/DonutChart';
+import { MemberLineChart } from '../components/charts/MemberLineChart';
+import { RevealSection } from '../components/ui/RevealSection';
 import { PROSPECT_STATUSES } from '../constants/statuses';
 import { classifyFollowUp, getTodayIsoDate } from '../lib/prospectSorting';
 import { supabase } from '../lib/supabase';
@@ -98,7 +101,7 @@ export function ReportsPage({ prospects, members, teamSettings }: ReportsPagePro
             aria-label="Report start date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
-            className="min-h-[40px] rounded-lg border border-[#DCD3C7] bg-white px-2.5 text-xs"
+            className="crm-input !w-auto !min-h-[40px] !text-xs"
           />
           <span className="text-xs text-[#6E655F]">to</span>
           <input
@@ -106,7 +109,7 @@ export function ReportsPage({ prospects, members, teamSettings }: ReportsPagePro
             aria-label="Report end date"
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
-            className="min-h-[40px] rounded-lg border border-[#DCD3C7] bg-white px-2.5 text-xs"
+            className="crm-input !w-auto !min-h-[40px] !text-xs"
           />
           {(startDate || endDate) && (
             <button
@@ -115,7 +118,7 @@ export function ReportsPage({ prospects, members, teamSettings }: ReportsPagePro
                 setStartDate('');
                 setEndDate('');
               }}
-              className="min-h-[40px] px-3 rounded-lg border border-[#DCD3C7] bg-white text-xs font-medium text-[#7D1928]"
+              className="min-h-[40px] px-3 rounded-lg border border-[#DCD3C7] bg-white text-xs font-medium text-[#7D1928] cursor-pointer"
             >
               Reset
             </button>
@@ -140,73 +143,36 @@ export function ReportsPage({ prospects, members, teamSettings }: ReportsPagePro
         ))}
       </div>
 
-      {/* Status Distribution */}
-      <div className="bg-white border border-[#E6DFD5] rounded-xl p-4 sm:p-5 space-y-3">
-        <h2 className="text-sm font-semibold text-[#1F1A17]">Prospect Status Distribution</h2>
-        <div className="space-y-2.5">
-          {PROSPECT_STATUSES.map((s) => {
-            const count = filteredProspects.filter((p) => p.status === s.value).length;
-            const pct =
-              filteredProspects.length > 0
-                ? Math.round((count / filteredProspects.length) * 100)
-                : 0;
-            return (
-              <div key={s.value} className="space-y-1">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-[#1F1A17]">{s.label}</span>
-                  <span className="text-[#6E655F]">
-                    {count} ({pct}%)
-                  </span>
-                </div>
-                <div className="h-2 rounded-full bg-[#F1ECE4] overflow-hidden">
-                  <div className={`h-full rounded-full ${s.dotClass}`} style={{ width: `${pct}%` }} />
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
+      {/* Status Distribution Donut Chart */}
+      <RevealSection>
+        <DonutChart
+          title="Prospect Status Distribution"
+          subtitle="Share of pipeline prospects across all 9 BNI stages"
+          centerLabel="Prospects"
+          centerValue={filteredProspects.length}
+          slices={PROSPECT_STATUSES.map((s) => ({
+            id: s.value,
+            label: s.label,
+            value: filteredProspects.filter((p) => p.status === s.value).length,
+            color: s.hex,
+          }))}
+        />
+      </RevealSection>
 
-      {/* Member Breakdown Table */}
-      <div className="bg-white border border-[#E6DFD5] rounded-xl overflow-hidden">
-        <div className="px-4 py-3.5 border-b border-[#E6DFD5] bg-[#FDFBF8]">
-          <h2 className="text-sm font-semibold text-[#1F1A17]">
-            Prospects &amp; Conversion by Member
-          </h2>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-sm">
-            <thead>
-              <tr className="border-b border-[#E6DFD5] bg-[#FAF8F5] text-[11px] font-semibold uppercase tracking-wider text-[#6E655F]">
-                <th className="py-3 px-4">Member</th>
-                <th className="py-3 px-3 text-right">Prospects</th>
-                <th className="py-3 px-3 text-right">Visited</th>
-                <th className="py-3 px-3 text-right">Applications</th>
-                <th className="py-3 px-3 text-right">Inducted</th>
-                <th className="py-3 px-3 text-right">Overdue</th>
-                <th className="py-3 px-4 text-right">Conversion</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#EFEAE2]">
-              {memberRows.map((row) => (
-                <tr key={row.member.id} className="hover:bg-[#FAF8F5]">
-                  <td className="py-3 px-4 font-medium text-[#1F1A17] whitespace-nowrap">
-                    {row.member.full_name}
-                  </td>
-                  <td className="py-3 px-3 text-right">{row.total}</td>
-                  <td className="py-3 px-3 text-right">{row.visited}</td>
-                  <td className="py-3 px-3 text-right">{row.applications}</td>
-                  <td className="py-3 px-3 text-right font-semibold text-[#1A5E34]">
-                    {row.inducted}
-                  </td>
-                  <td className="py-3 px-3 text-right text-[#7D1928]">{row.overdue}</td>
-                  <td className="py-3 px-4 text-right">{row.conversionRate}%</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      {/* Prospects & Conversion by Member Line Graph */}
+      <RevealSection>
+        <MemberLineChart
+          title="Prospects & Conversion by Member"
+          subtitle="Member-wise total prospects, inductions, and conversion percentage"
+          data={memberRows.map((row) => ({
+            id: row.member.id,
+            name: row.member.full_name,
+            total: row.total,
+            inducted: row.inducted,
+            conversionRate: row.conversionRate,
+          }))}
+        />
+      </RevealSection>
     </div>
   );
 }

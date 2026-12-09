@@ -87,7 +87,7 @@ export function SettingsPage({ teamSettings, onRefresh }: SettingsPageProps) {
       {/* Team Goal Settings */}
       <form
         onSubmit={handleSave}
-        className="bg-white border border-[#E6DFD5] rounded-xl p-5 space-y-4"
+        className="glass-form-surface rounded-2xl p-5 space-y-4"
       >
         <div>
           <h2 className="text-sm font-semibold text-[#1F1A17]">Chapter Growth Goal</h2>
@@ -109,7 +109,7 @@ export function SettingsPage({ teamSettings, onRefresh }: SettingsPageProps) {
               disabled={!isAdmin}
               value={teamName}
               onChange={(e) => setTeamName(e.target.value)}
-              className="w-full min-h-[42px] rounded-lg border border-[#DCD3C7] bg-white px-3 text-sm disabled:bg-[#FAF8F5]"
+              className="crm-input"
             />
           </div>
 
@@ -124,7 +124,7 @@ export function SettingsPage({ teamSettings, onRefresh }: SettingsPageProps) {
               disabled={!isAdmin}
               value={inductionGoal}
               onChange={(e) => setInductionGoal(Number(e.target.value))}
-              className="w-full min-h-[42px] rounded-lg border border-[#DCD3C7] bg-white px-3 text-sm disabled:bg-[#FAF8F5]"
+              className="crm-input"
             />
           </div>
 
@@ -139,7 +139,7 @@ export function SettingsPage({ teamSettings, onRefresh }: SettingsPageProps) {
               disabled={!isAdmin}
               value={timeframeDays}
               onChange={(e) => setTimeframeDays(Number(e.target.value))}
-              className="w-full min-h-[42px] rounded-lg border border-[#DCD3C7] bg-white px-3 text-sm disabled:bg-[#FAF8F5]"
+              className="crm-input"
             />
           </div>
 
@@ -153,7 +153,7 @@ export function SettingsPage({ teamSettings, onRefresh }: SettingsPageProps) {
               disabled={!isAdmin}
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="w-full min-h-[42px] rounded-lg border border-[#DCD3C7] bg-white px-3 text-sm disabled:bg-[#FAF8F5]"
+              className="crm-input"
             />
           </div>
 
@@ -167,7 +167,7 @@ export function SettingsPage({ teamSettings, onRefresh }: SettingsPageProps) {
               disabled={!isAdmin}
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
-              className="w-full min-h-[42px] rounded-lg border border-[#DCD3C7] bg-white px-3 text-sm disabled:bg-[#FAF8F5]"
+              className="crm-input"
             />
           </div>
         </div>

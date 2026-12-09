@@ -22,3 +22,41 @@ export const supabase = createClient(
     },
   }
 );
+
+export async function invokeAdminMembers<T = Record<string, unknown>>(
+  body: Record<string, unknown>
+): Promise<T> {
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+
+  const { data, error } = await supabase.functions.invoke('admin-members', {
+    body,
+    headers: session?.access_token
+      ? { Authorization: `Bearer ${session.access_token}` }
+      : undefined,
+  });
+
+  if (error) {
+    const ctx = (error as { context?: Response }).context;
+    if (ctx && typeof ctx.json === 'function') {
+      try {
+        const errBody = (await ctx.json()) as { error?: string };
+        if (errBody?.error) {
+          throw new Error(errBody.error);
+        }
+      } catch (parseErr) {
+        if (parseErr instanceof Error && parseErr.message !== 'Unexpected end of JSON input') {
+          throw parseErr;
+        }
+      }
+    }
+    throw error;
+  }
+
+  if (data && typeof data === 'object' && 'error' in data && data.error) {
+    throw new Error(String(data.error));
+  }
+
+  return data as T;
+}

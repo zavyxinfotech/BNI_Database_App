@@ -130,7 +130,7 @@ async function main() {
         email: existingAuth.email?.endsWith('@member.bnitycoon.local') ? null : existingAuth.email ?? null,
         role: expectedRole,
         active: true,
-        must_change_password: true,
+        must_change_password: expectedRole === 'admin',
       });
 
       summary.push({
@@ -142,7 +142,7 @@ async function main() {
       continue;
     }
 
-    const tempPassword = generateRandomPassword(12);
+    const tempPassword = expectedRole === 'admin' ? generateRandomPassword(12) : mobile;
 
     const { data: authData, error: authErr } = await supabase.auth.admin.createUser({
       email: authEmail,
@@ -168,7 +168,7 @@ async function main() {
       email: null,
       role: expectedRole,
       active: true,
-      must_change_password: true,
+      must_change_password: expectedRole === 'admin',
     });
 
     if (profileErr) {

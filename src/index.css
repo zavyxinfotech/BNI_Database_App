@@ -90,6 +90,37 @@
   box-shadow: 0 14px 34px -18px rgba(49, 27, 68, 0.2);
 }
 
+/* Consistent responsive form input styling with subtle active focus border only */
+.crm-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  border-radius: 0.5rem;
+  border: 1px solid #d8cfe4;
+  background-color: rgba(255, 255, 255, 0.9);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  color: #1f1a17;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.crm-input::placeholder {
+  color: #8e8499;
+}
+
+.crm-input:focus {
+  outline: none;
+  border-color: #7d1928;
+  background-color: #ffffff;
+  box-shadow: none;
+}
+
+.crm-input:disabled {
+  background-color: #f4f1fa;
+  color: #655c6e;
+  cursor: not-allowed;
+}
+
 /* Subtle rocket float (reduced intensity and speed) */
 .rocket-gentle-float {
   animation: rocketGentleFloat 8s ease-in-out infinite;
@@ -119,9 +150,56 @@
   transform: translateY(0);
 }
 
+/* Flowing section glassmorphism for Dashboard Welcome & Growth sections */
+.glass-flowing-hero {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(243, 234, 252, 0.85) 58%,
+    rgba(251, 239, 248, 0.88) 100%
+  );
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 18px 42px -24px rgba(84, 42, 120, 0.22);
+}
+
+.stage-medallion {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
+  box-shadow: 0 8px 20px -6px rgba(96, 54, 140, 0.22);
+}
+
+.stage-medallion:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px -10px rgba(74, 38, 106, 0.32);
+}
+
+@keyframes kpiFadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.kpi-stagger-item {
+  animation: kpiFadeSlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rocket-gentle-float {
     animation: none !important;
+  }
+
+  .kpi-stagger-item {
+    animation: none !important;
+  }
+
+  .stage-medallion:hover {
+    transform: none !important;
   }
 
   .reveal-section {

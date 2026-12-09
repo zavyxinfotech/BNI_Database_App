@@ -163,10 +163,6 @@ export function LoginPage() {
                   {submitting ? 'Signing in...' : 'Sign In'}
                 </button>
               </form>
-
-              <p className="mt-5 text-xs text-[#655C6E] text-center">
-                Need a password reset? Contact your BNI Tycoon Growth Team Admin.
-              </p>
             </div>
           </RevealSection>
         </div>

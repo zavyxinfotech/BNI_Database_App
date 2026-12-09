@@ -7,32 +7,35 @@ interface RevealSectionProps {
 
 export function RevealSection({ children, className = '' }: RevealSectionProps) {
   const ref = useRef<HTMLDivElement | null>(null);
-  const [visible, setVisible] = useState(() => {
+  const [reducedMotion] = useState(() => {
     if (typeof window === 'undefined') return true;
     return (
       typeof IntersectionObserver === 'undefined' ||
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     );
   });
+  const [visible, setVisible] = useState(reducedMotion);
 
   useEffect(() => {
-    if (visible) return;
+    if (reducedMotion) {
+      setVisible(true);
+      return;
+    }
     const node = ref.current;
     if (!node) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
+        for (const entry of entries) {
+          setVisible(entry.isIntersecting);
         }
       },
-      { threshold: 0.08 }
+      { threshold: 0.04, rootMargin: '20px 0px -16px 0px' }
     );
 
     observer.observe(node);
     return () => observer.disconnect();
-  }, [visible]);
+  }, [reducedMotion]);
 
   return (
     <div

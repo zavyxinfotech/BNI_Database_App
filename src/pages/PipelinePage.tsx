@@ -15,7 +15,7 @@ export function PipelinePage({
   onEditProspect,
   onQuickStatusChange,
 }: PipelinePageProps) {
-  const { profile, isAdmin } = useAuth();
+  const { profile } = useAuth();
   const currentUserId = profile?.id ?? '';
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [dragOverStage, setDragOverStage] = useState<ProspectStatus | null>(null);
@@ -40,8 +40,7 @@ export function PipelinePage({
     return map;
   }, [prospects]);
 
-  const canEdit = (p: Prospect) =>
-    isAdmin || p.connected_by === currentUserId || p.created_by === currentUserId;
+  const canEdit = (_p: Prospect) => Boolean(currentUserId);
 
   const handleDrop = async (e: React.DragEvent, targetStage: ProspectStatus) => {
     e.preventDefault();

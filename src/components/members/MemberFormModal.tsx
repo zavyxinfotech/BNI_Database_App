@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { Copy, Check } from 'lucide-react';
 import { useToast } from '../../context/ToastContext';
 import { normalizePhone, toSafeUserMessage } from '../../lib/formatters';
-import { supabase } from '../../lib/supabase';
+import { invokeAdminMembers } from '../../lib/supabase';
 import type { Profile } from '../../types/crm';
 import { Modal } from '../ui/Modal';
 
@@ -128,8 +128,8 @@ export function MemberFormModal({
 
     setSubmitting(true);
     try {
-      const { data, error } = await supabase.functions.invoke('admin-members', {
-        body: isEditing && member
+      const data = await invokeAdminMembers<{ temporaryPassword?: string }>(
+        isEditing && member
           ? {
               action: 'update',
               id: member.id,
@@ -147,12 +147,9 @@ export function MemberFormModal({
               role: values.role,
               active: values.active,
               initial_password: values.initial_password?.trim() || undefined,
-              must_change_password: true,
-            },
-      });
-
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
+              must_change_password: values.role === 'admin',
+            }
+      );
 
       await onSaved();
 
@@ -229,7 +226,7 @@ export function MemberFormModal({
               type="text"
               {...register('full_name')}
               placeholder="e.g. Vimal Kumar V"
-              className="w-full min-h-[42px] rounded-lg border border-[#DCD3C7] bg-white px-3 text-sm focus:outline-none focus:border-[#7D1928]"
+              className="crm-input"
             />
             {errors.full_name && (
               <p className="mt-1 text-xs text-[#7D1928]">{errors.full_name.message}</p>
@@ -245,7 +242,7 @@ export function MemberFormModal({
               type="tel"
               {...register('mobile')}
               placeholder="10-digit mobile number"
-              className="w-full min-h-[42px] rounded-lg border border-[#DCD3C7] bg-white px-3 text-sm focus:outline-none focus:border-[#7D1928]"
+              className="crm-input"
             />
             {errors.mobile && (
               <p className="mt-1 text-xs text-[#7D1928]">{errors.mobile.message}</p>
@@ -261,7 +258,7 @@ export function MemberFormModal({
               type="email"
               {...register('email')}
               placeholder="member@company.com"
-              className="w-full min-h-[42px] rounded-lg border border-[#DCD3C7] bg-white px-3 text-sm focus:outline-none focus:border-[#7D1928]"
+              className="crm-input"
             />
             {errors.email && (
               <p className="mt-1 text-xs text-[#7D1928]">{errors.email.message}</p>
@@ -276,7 +273,7 @@ export function MemberFormModal({
               <select
                 id="member_role"
                 {...register('role')}
-                className="w-full min-h-[42px] rounded-lg border border-[#DCD3C7] bg-white px-3 text-sm focus:outline-none focus:border-[#7D1928]"
+                className="crm-input"
               >
                 <option value="member">Member</option>
                 <option value="admin">Admin</option>
@@ -304,14 +301,15 @@ export function MemberFormModal({
                 htmlFor="member_initial_password"
                 className="block text-xs font-medium text-[#1F1A17] mb-1"
               >
-                Initial temporary password <span className="text-[#8E877E]">(leave blank to auto-generate)</span>
+                Initial temporary password{' '}
+                <span className="text-[#8E877E]">(blank = mobile number for members)</span>
               </label>
               <input
                 id="member_initial_password"
                 type="text"
                 {...register('initial_password')}
-                placeholder="Auto-generates secure 12-char password if blank"
-                className="w-full min-h-[42px] rounded-lg border border-[#DCD3C7] bg-white px-3 text-sm focus:outline-none focus:border-[#7D1928]"
+                placeholder="Defaults to mobile number for members"
+                className="crm-input"
               />
               {errors.initial_password && (
                 <p className="mt-1 text-xs text-[#7D1928]">{errors.initial_password.message}</p>

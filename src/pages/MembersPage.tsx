@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
-import { Edit3, KeyRound, Phone, Plus, Shield, UserCheck, UserX } from 'lucide-react';
+import { Check, Copy, Edit3, KeyRound, Phone, Plus, Shield, UserCheck, UserX } from 'lucide-react';
 import { MemberFormModal } from '../components/members/MemberFormModal';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { Modal } from '../components/ui/Modal';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { getInitials, toSafeUserMessage, toTelHref } from '../lib/formatters';
-import { supabase } from '../lib/supabase';
+import { invokeAdminMembers } from '../lib/supabase';
 import type { Profile, Prospect } from '../types/crm';
 
 interface MembersPageProps {
@@ -24,9 +24,16 @@ export function MembersPage({ members, prospects, loading, onRefresh }: MembersP
   const [editingMember, setEditingMember] = useState<Profile | null>(null);
   const [toggleTarget, setToggleTarget] = useState<Profile | null>(null);
   const [toggling, setToggling] = useState(false);
-  const [resetTempPass, setResetTempPass] = useState<{ name: string; password: string } | null>(
-    null
-  );
+  const [credentialTarget, setCredentialTarget] = useState<Profile | null>(null);
+  const [resetMode, setResetMode] = useState<'random' | 'mobile' | 'custom'>('random');
+  const [customPassword, setCustomPassword] = useState('');
+  const [resetting, setResetting] = useState(false);
+  const [resetTempPass, setResetTempPass] = useState<{
+    name: string;
+    password: string;
+    mustChange: boolean;
+  } | null>(null);
+  const [copiedResetPass, setCopiedResetPass] = useState(false);
 
   const prospectCounts = useMemo(() => {
     const map: Record<string, { total: number; inducted: number }> = {};
@@ -46,19 +53,15 @@ export function MembersPage({ members, prospects, loading, onRefresh }: MembersP
     if (!toggleTarget) return;
     setToggling(true);
     try {
-      const { data, error } = await supabase.functions.invoke('admin-members', {
-        body: {
-          action: 'update',
-          id: toggleTarget.id,
-          full_name: toggleTarget.full_name,
-          mobile: toggleTarget.mobile,
-          email: toggleTarget.email,
-          role: toggleTarget.role,
-          active: !toggleTarget.active,
-        },
+      await invokeAdminMembers({
+        action: 'update',
+        id: toggleTarget.id,
+        full_name: toggleTarget.full_name,
+        mobile: toggleTarget.mobile,
+        email: toggleTarget.email,
+        role: toggleTarget.role,
+        active: !toggleTarget.active,
       });
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
 
       showToast(
         `${toggleTarget.full_name} ${toggleTarget.active ? 'deactivated' : 'activated'}.`,
@@ -73,19 +76,53 @@ export function MembersPage({ members, prospects, loading, onRefresh }: MembersP
     }
   };
 
-  const handleResetPassword = async (m: Profile) => {
-    try {
-      const { data, error } = await supabase.functions.invoke('admin-members', {
-        body: { action: 'reset_password', id: m.id },
-      });
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
+  const openCredentialModal = (m: Profile) => {
+    setCredentialTarget(m);
+    setResetMode(m.role === 'admin' ? 'random' : 'mobile');
+    setCustomPassword('');
+    setCopiedResetPass(false);
+  };
 
-      setResetTempPass({ name: m.full_name, password: data.temporaryPassword as string });
-      showToast(`Temporary password generated for ${m.full_name}.`, 'success');
+  const handleConfirmResetPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!credentialTarget) return;
+    if (resetMode === 'custom' && customPassword.trim().length < 8) {
+      showToast('Custom temporary password must be at least 8 characters.', 'error');
+      return;
+    }
+
+    setResetting(true);
+    try {
+      const data = await invokeAdminMembers<{
+        temporaryPassword: string;
+        mustChangePassword?: boolean;
+      }>({
+        action: 'reset_password',
+        id: credentialTarget.id,
+        mode: resetMode,
+        new_password: resetMode === 'custom' ? customPassword.trim() : undefined,
+      });
+
+      setResetTempPass({
+        name: credentialTarget.full_name,
+        password: data.temporaryPassword,
+        mustChange: Boolean(data.mustChangePassword ?? true),
+      });
+      setCredentialTarget(null);
+      setCustomPassword('');
+      showToast(`Credentials updated for ${credentialTarget.full_name}.`, 'success');
     } catch (err) {
       showToast(toSafeUserMessage(err, 'Could not reset password.'), 'error');
+    } finally {
+      setResetting(false);
     }
+  };
+
+  const handleCopyResetPass = async () => {
+    if (!resetTempPass) return;
+    await navigator.clipboard.writeText(resetTempPass.password);
+    setCopiedResetPass(true);
+    setTimeout(() => setCopiedResetPass(false), 2000);
   };
 
   return (
@@ -190,9 +227,9 @@ export function MembersPage({ members, prospects, loading, onRefresh }: MembersP
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleResetPassword(m)}
-                        className="p-1.5 rounded-lg hover:bg-[#F3EFE9] text-[#4B433E]"
-                        title="Reset password"
+                        onClick={() => openCredentialModal(m)}
+                        className="p-1.5 rounded-lg hover:bg-[#F3EFE9] text-[#4B433E] cursor-pointer"
+                        title="Manage credentials"
                         aria-label={`Reset password for ${m.full_name}`}
                       >
                         <KeyRound className="h-4 w-4" />
@@ -249,25 +286,162 @@ export function MembersPage({ members, prospects, loading, onRefresh }: MembersP
           />
 
           <Modal
+            open={Boolean(credentialTarget)}
+            onClose={() => !resetting && setCredentialTarget(null)}
+            title="Manage Member Credentials"
+            subtitle={
+              credentialTarget
+                ? `Issue a new password for ${credentialTarget.full_name}`
+                : undefined
+            }
+            maxWidthClass="max-w-md"
+          >
+            {credentialTarget && (
+              <form onSubmit={handleConfirmResetPassword} className="space-y-4">
+                <p className="text-xs text-[#655C6E]">
+                  For security, existing passwords are never stored or readable. Choose how to
+                  issue a new credential:
+                </p>
+
+                <div className="space-y-2">
+                  {credentialTarget.role !== 'admin' && (
+                    <label className="flex items-start gap-2.5 rounded-xl border border-[#DCD3C7] bg-white/80 p-3 cursor-pointer">
+                      <input
+                        type="radio"
+                        name="resetMode"
+                        value="mobile"
+                        checked={resetMode === 'mobile'}
+                        onChange={() => setResetMode('mobile')}
+                        className="mt-0.5 accent-[#7D1928]"
+                      />
+                      <div className="text-xs">
+                        <span className="font-semibold text-[#1F1A17] block">
+                          Reset to member&apos;s phone number
+                        </span>
+                        <span className="text-[#655C6E]">
+                          Sets password to their registered mobile ({credentialTarget.mobile}).
+                        </span>
+                      </div>
+                    </label>
+                  )}
+
+                  <label className="flex items-start gap-2.5 rounded-xl border border-[#DCD3C7] bg-white/80 p-3 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="resetMode"
+                      value="random"
+                      checked={resetMode === 'random'}
+                      onChange={() => setResetMode('random')}
+                      className="mt-0.5 accent-[#7D1928]"
+                    />
+                    <div className="text-xs">
+                      <span className="font-semibold text-[#1F1A17] block">
+                        Generate secure temporary password
+                      </span>
+                      <span className="text-[#655C6E]">
+                        Auto-generates a 12-character password and prompts change on sign-in.
+                      </span>
+                    </div>
+                  </label>
+
+                  <label className="flex items-start gap-2.5 rounded-xl border border-[#DCD3C7] bg-white/80 p-3 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="resetMode"
+                      value="custom"
+                      checked={resetMode === 'custom'}
+                      onChange={() => setResetMode('custom')}
+                      className="mt-0.5 accent-[#7D1928]"
+                    />
+                    <div className="text-xs flex-1">
+                      <span className="font-semibold text-[#1F1A17] block">
+                        Set custom temporary password
+                      </span>
+                      <span className="text-[#655C6E]">
+                        Specify an 8+ character temporary password.
+                      </span>
+                    </div>
+                  </label>
+                </div>
+
+                {resetMode === 'custom' && (
+                  <div>
+                    <label
+                      htmlFor="custom_temp_password"
+                      className="block text-xs font-medium text-[#1F1A17] mb-1"
+                    >
+                      New temporary password
+                    </label>
+                    <input
+                      id="custom_temp_password"
+                      type="text"
+                      minLength={8}
+                      required
+                      value={customPassword}
+                      onChange={(e) => setCustomPassword(e.target.value)}
+                      placeholder="Minimum 8 characters"
+                      className="crm-input"
+                    />
+                  </div>
+                )}
+
+                <div className="pt-2 flex flex-col-reverse sm:flex-row sm:justify-end gap-2 border-t border-[#EFEAE2]">
+                  <button
+                    type="button"
+                    disabled={resetting}
+                    onClick={() => setCredentialTarget(null)}
+                    className="min-h-[44px] px-4 rounded-lg border border-[#DCD3C7] bg-white text-sm font-medium text-[#1F1A17]"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={resetting}
+                    className="min-h-[44px] px-5 rounded-lg bg-[#7D1928] hover:bg-[#641320] disabled:opacity-60 text-white text-sm font-medium cursor-pointer"
+                  >
+                    {resetting ? 'Updating...' : 'Update Password'}
+                  </button>
+                </div>
+              </form>
+            )}
+          </Modal>
+
+          <Modal
             open={Boolean(resetTempPass)}
             onClose={() => setResetTempPass(null)}
-            title="Temporary Password Generated"
+            title="Member Credentials Updated"
             maxWidthClass="max-w-md"
           >
             {resetTempPass && (
               <div className="space-y-4">
                 <p className="text-sm text-[#4B433E]">
-                  Share this temporary password with <strong>{resetTempPass.name}</strong>. They
-                  will be prompted to change it upon signing in.
+                  Share this one-time password with <strong>{resetTempPass.name}</strong>.
+                  {resetTempPass.mustChange
+                    ? ' They will be prompted to change it upon signing in.'
+                    : ' They can sign in immediately with this password.'}
                 </p>
-                <div className="rounded-lg border border-[#E6DFD5] bg-[#FAF8F5] px-3.5 py-2.5 font-mono text-sm font-semibold text-[#1F1A17]">
-                  {resetTempPass.password}
+                <div className="flex items-center justify-between gap-2 rounded-lg border border-[#E6DFD5] bg-[#FAF8F5] px-3.5 py-2.5">
+                  <code className="font-mono text-sm font-semibold text-[#1F1A17] break-all">
+                    {resetTempPass.password}
+                  </code>
+                  <button
+                    type="button"
+                    onClick={handleCopyResetPass}
+                    className="min-h-[36px] px-3 rounded-md bg-[#7D1928] text-white text-xs font-medium inline-flex items-center gap-1 shrink-0 cursor-pointer"
+                  >
+                    {copiedResetPass ? (
+                      <Check className="h-3.5 w-3.5" />
+                    ) : (
+                      <Copy className="h-3.5 w-3.5" />
+                    )}
+                    {copiedResetPass ? 'Copied' : 'Copy'}
+                  </button>
                 </div>
                 <div className="flex justify-end">
                   <button
                     type="button"
                     onClick={() => setResetTempPass(null)}
-                    className="min-h-[44px] px-5 rounded-lg bg-[#7D1928] text-white text-sm font-medium"
+                    className="min-h-[44px] px-5 rounded-lg bg-[#7D1928] text-white text-sm font-medium cursor-pointer"
                   >
                     Close
                   </button>

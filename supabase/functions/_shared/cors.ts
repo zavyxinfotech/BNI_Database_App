@@ -15,7 +15,9 @@ export function getCorsHeaders(req: Request): Record<string, string> {
 
   const isAllowedOrigin =
     allowed.includes(origin) ||
-    /^https:\/\/[a-z0-9-]+\.(vercel\.app|netlify\.app|pages\.dev)$/i.test(origin);
+    /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin) ||
+    /^https:\/\/[a-z0-9-]+\.(vercel\.app|netlify\.app|pages\.dev)$/i.test(origin) ||
+    /^https:\/\/([a-z0-9-]+\.)?zavyx\.in$/i.test(origin);
 
   const allowOrigin = isAllowedOrigin ? origin : allowed[0];
   const requestedHeaders = req.headers.get('Access-Control-Request-Headers');
