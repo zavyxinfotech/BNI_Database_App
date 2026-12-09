@@ -60,7 +60,8 @@ function cspPlugin(): Plugin {
   };
 }
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  base: mode === 'development' || mode === 'test' ? '/' : '/bnitycoon/',
   plugins: [react(), tailwindcss(), cspPlugin()],
   build: {
     rollupOptions: {
@@ -81,4 +82,4 @@ export default defineConfig({
     setupFiles: './src/test/setup.ts',
     css: false,
   },
-});
+}));

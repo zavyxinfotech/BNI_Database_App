@@ -1,14 +1,14 @@
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteBase /
+  RewriteBase /bnitycoon/
 
   # Serve existing files and directories directly
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^ - [L]
 
-  # Fallback all other routes to React Router index.html
-  RewriteRule ^ index.html [L]
+  # Fallback all SPA routes to /bnitycoon/index.html without affecting root domain
+  RewriteRule ^ /bnitycoon/index.html [L]
 </IfModule>
 
 <IfModule mod_expires.c>
