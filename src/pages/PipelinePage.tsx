@@ -63,8 +63,8 @@ export function PipelinePage({
         </p>
       </div>
 
-      {/* Desktop Kanban Board */}
-      <div className="hidden lg:flex gap-3 overflow-x-auto pb-4">
+      {/* Desktop & Tablet Responsive Stage Grid (no horizontal slider) */}
+      <div className="hidden md:grid md:grid-cols-2 xl:grid-cols-3 gap-4">
         {PROSPECT_STATUSES.map((stage) => {
           const items = grouped[stage.value];
           const pct =
@@ -79,8 +79,8 @@ export function PipelinePage({
               }}
               onDragLeave={() => setDragOverStage(null)}
               onDrop={(e) => handleDrop(e, stage.value)}
-              className={`w-72 shrink-0 rounded-xl border bg-[#FDFBF8] flex flex-col max-h-[72vh] transition-colors ${
-                dragOverStage === stage.value ? 'border-[#7D1928]' : 'border-[#E6DFD5]'
+              className={`min-w-0 rounded-xl border bg-white/85 backdrop-blur-sm flex flex-col max-h-[420px] transition-colors ${
+                dragOverStage === stage.value ? 'border-[#7D1928]' : 'border-[#E4DCF0]'
               }`}
             >
               <div className="p-3 border-b border-[#E6DFD5] flex items-center justify-between gap-2">
@@ -159,8 +159,8 @@ export function PipelinePage({
         })}
       </div>
 
-      {/* Mobile / Tablet Compact Stage Sections */}
-      <div className="lg:hidden space-y-3">
+      {/* Mobile Compact Stage Sections */}
+      <div className="md:hidden space-y-3">
         {PROSPECT_STATUSES.map((stage) => {
           const items = grouped[stage.value];
           const pct =

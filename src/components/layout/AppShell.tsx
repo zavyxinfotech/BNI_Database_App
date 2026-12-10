@@ -367,7 +367,7 @@ export function AppShell({
       </header>
 
       {/* Main Body: Stationary Desktop Sidebar + Independently Scrolling Content */}
-      <div className="flex-1 pt-14 max-w-[1440px] w-full mx-auto flex items-start">
+      <div className="flex-1 pt-14 max-w-[1440px] w-full mx-auto flex items-stretch">
         <aside className="hidden lg:flex lg:flex-col lg:w-60 shrink-0 lg:sticky lg:top-14 lg:h-[calc(100vh-3.5rem)] lg:overflow-y-auto border-r border-[#E4DCF0] bg-white/65 backdrop-blur-md px-3 py-5">
           <nav className="space-y-1" aria-label="Main navigation">
             {navItems.map((item) => renderNavLink(item))}
@@ -376,9 +376,9 @@ export function AppShell({
           <OurGoalCard teamSettings={teamSettings} />
         </aside>
 
-        <main className="flex-1 min-w-0 px-3 sm:px-6 py-5 pb-24 lg:pb-8 flex flex-col">
+        <main className="flex-1 min-w-0 min-h-[calc(100vh-3.5rem)] px-3 sm:px-6 py-5 pb-24 lg:pb-6 flex flex-col">
           <div className="flex-1">{children}</div>
-          <Footer className="mt-8 rounded-lg" />
+          <Footer className="mt-auto pt-6" />
         </main>
       </div>
 

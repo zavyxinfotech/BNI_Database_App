@@ -5,7 +5,7 @@ interface FooterProps {
 export function Footer({ className = '' }: FooterProps) {
   return (
     <footer
-      className={`border-t border-[#E4DCF0] bg-white/80 backdrop-blur-sm px-3 sm:px-4 py-3 text-center text-[11px] sm:text-xs leading-snug text-[#655C6E] font-['Roboto',sans-serif] ${className}`}
+      className={`bg-transparent border-0 px-3 sm:px-4 py-3 text-center text-[11px] sm:text-xs leading-snug text-[#655C6E] font-['Roboto',sans-serif] ${className}`}
     >
       <p className="max-w-full break-words">
         <span>© 2026 BNI Tycoon Growth Team. All rights reserved.</span>

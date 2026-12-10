@@ -285,7 +285,7 @@ export function MemberFormModal({
               <label className="block text-xs font-medium text-[#1F1A17] mb-1">
                 Account status
               </label>
-              <label className="min-h-[42px] flex items-center gap-2.5 px-3 rounded-lg border border-[#DCD3C7] bg-[#FAF8F5] text-sm cursor-pointer">
+              <label className="min-h-[44px] flex items-center gap-2.5 px-3 rounded-xl border border-[#D8CFE4] bg-white/80 text-sm cursor-pointer">
                 <input
                   type="checkbox"
                   {...register('active')}
@@ -318,19 +318,19 @@ export function MemberFormModal({
             </div>
           )}
 
-          <div className="pt-2 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 border-t border-[#EFEAE2]">
+          <div className="pt-3 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 border-t border-white/60">
             <button
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="min-h-[44px] px-5 rounded-lg border border-[#DCD3C7] bg-white text-sm font-medium text-[#1F1A17] hover:bg-[#FAF8F5]"
+              className="min-h-[44px] px-5 rounded-xl border border-[#D8CFE4] bg-white/85 text-sm font-medium text-[#1F1A17] hover:bg-white cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="min-h-[44px] px-5 rounded-lg bg-[#7D1928] hover:bg-[#641320] disabled:opacity-60 text-white text-sm font-medium cursor-pointer"
+              className="min-h-[44px] px-5 rounded-xl bg-[#7D1928] hover:bg-[#641320] disabled:opacity-60 text-white text-sm font-medium transition-colors cursor-pointer"
             >
               {submitting ? 'Saving...' : 'Save Member'}
             </button>

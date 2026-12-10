@@ -311,7 +311,7 @@ export function ProspectFormModal({
               id="mobile"
               type="tel"
               {...register('mobile')}
-              placeholder="+91 9876543210"
+              placeholder="+91 9087654321"
               className="crm-input"
             />
             {errors.mobile && (
@@ -331,7 +331,7 @@ export function ProspectFormModal({
             >
               {activeMembers.map((m) => (
                 <option key={m.id} value={m.id}>
-                  {m.full_name}
+                  {normalizeUpperName(m.full_name)}
                 </option>
               ))}
             </select>
@@ -418,19 +418,19 @@ export function ProspectFormModal({
           </div>
         </div>
 
-        <div className="pt-2 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 border-t border-[#EFEAE2]">
+        <div className="pt-3 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 border-t border-white/60">
           <button
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="min-h-[44px] px-5 rounded-lg border border-[#DCD3C7] bg-white text-sm font-medium text-[#1F1A17] hover:bg-[#FAF8F5]"
+            className="min-h-[44px] px-5 rounded-xl border border-[#D8CFE4] bg-white/85 text-sm font-medium text-[#1F1A17] hover:bg-white cursor-pointer"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={submitting}
-            className="min-h-[44px] px-5 rounded-lg bg-[#7D1928] hover:bg-[#641320] disabled:opacity-60 text-white text-sm font-medium cursor-pointer"
+            className="min-h-[44px] px-5 rounded-xl bg-[#7D1928] hover:bg-[#641320] disabled:opacity-60 text-white text-sm font-medium transition-colors cursor-pointer"
           >
             {submitting ? 'Saving...' : 'Save Prospect'}
           </button>

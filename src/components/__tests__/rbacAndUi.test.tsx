@@ -178,6 +178,7 @@ describe('RBAC, UI/UX, Sidebar Goal, Connected By & Footer', () => {
     );
 
     expect(screen.getByLabelText('Mobile Number')).toHaveAttribute('type', 'tel');
+    expect(screen.getByLabelText('Mobile Number')).toHaveAttribute('placeholder', 'e.g. 9087654321');
     expect(screen.queryByText(/or email/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/supabase\.co/i)).not.toBeInTheDocument();
     expect(screen.getByAltText('BNI')).toBeInTheDocument();
@@ -233,7 +234,9 @@ describe('RBAC, UI/UX, Sidebar Goal, Connected By & Footer', () => {
     const options = within(select).getAllByRole('option');
     expect(options).toHaveLength(12);
     for (const m of all12Members) {
-      expect(within(select).getByRole('option', { name: m.full_name })).toBeInTheDocument();
+      expect(
+        within(select).getByRole('option', { name: m.full_name.toUpperCase() })
+      ).toBeInTheDocument();
     }
   });
 });

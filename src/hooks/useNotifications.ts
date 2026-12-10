@@ -75,6 +75,11 @@ export function useNotifications(userId: string, prospects: Prospect[]) {
     setReadIds(loadReadIds(userId));
   }, [userId]);
 
+  const myProspectIds = useMemo(
+    () => new Set(prospects.filter((p) => p.connected_by === userId).map((p) => p.id)),
+    [prospects, userId]
+  );
+
   const fetchLogs = useCallback(async () => {
     if (!userId) {
       setActivityLogs([]);
@@ -82,11 +87,22 @@ export function useNotifications(userId: string, prospects: Prospect[]) {
     }
     setLoading(true);
     try {
-      const { data, error } = await supabase
+      const myIds = [...myProspectIds];
+      let query = supabase
         .from('activity_logs')
         .select('id, actor_id, action, entity_type, entity_id, metadata, created_at')
         .order('created_at', { ascending: false })
-        .limit(10);
+        .limit(15);
+
+      if (myIds.length > 0) {
+        query = query.or(
+          `actor_id.eq.${userId},and(entity_type.eq.prospect,entity_id.in.(${myIds.join(',')}))`
+        );
+      } else {
+        query = query.eq('actor_id', userId);
+      }
+
+      const { data, error } = await query;
 
       if (!error && Array.isArray(data)) {
         setActivityLogs(data as ActivityLog[]);
@@ -96,7 +112,7 @@ export function useNotifications(userId: string, prospects: Prospect[]) {
     } finally {
       setLoading(false);
     }
-  }, [userId]);
+  }, [userId, myProspectIds]);
 
   useEffect(() => {
     fetchLogs();
@@ -124,6 +140,12 @@ export function useNotifications(userId: string, prospects: Prospect[]) {
     }
 
     for (const log of activityLogs) {
+      const isOwnActivity =
+        log.actor_id === userId ||
+        (log.entity_type === 'prospect' &&
+          Boolean(log.entity_id && myProspectIds.has(log.entity_id)));
+      if (!isOwnActivity) continue;
+
       const id = `activity-${log.id}`;
       const { title, href } = formatActivityTitle(log);
       items.push({
@@ -138,7 +160,7 @@ export function useNotifications(userId: string, prospects: Prospect[]) {
     }
 
     return items.slice(0, 15);
-  }, [prospects, userId, activityLogs, readIds]);
+  }, [prospects, userId, activityLogs, readIds, myProspectIds]);
 
   const unreadCount = useMemo(
     () => notifications.filter((n) => !n.read).length,

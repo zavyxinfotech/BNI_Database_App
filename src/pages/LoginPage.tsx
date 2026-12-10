@@ -119,7 +119,7 @@ export function LoginPage() {
                       required
                       value={mobile}
                       onChange={(e) => setMobile(e.target.value)}
-                      placeholder="e.g. 7550067707"
+                      placeholder="e.g. 9087654321"
                       className="w-full min-h-[44px] rounded-xl border border-[#D8CFE4] bg-white/80 pl-9 pr-3 py-2.5 text-sm text-[#1F1A17] placeholder:text-[#8E8499] focus:outline-none focus:border-[#7D1928] focus:bg-white"
                     />
                   </div>
