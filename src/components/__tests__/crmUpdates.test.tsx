@@ -188,7 +188,7 @@ describe('CRM Updates Verification', () => {
       </MemoryRouter>
     );
 
-    const welcomeEl = screen.getByText(/Welcome back, Vimal Kumar V/i);
+    const welcomeEl = screen.getByRole('heading', { name: /Welcome back, Vimal Kumar V/i });
     const dashboardEl = screen.getByText('Growth Dashboard');
     expect(
       Boolean(welcomeEl.compareDocumentPosition(dashboardEl) & Node.DOCUMENT_POSITION_FOLLOWING)

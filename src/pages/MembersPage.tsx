@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { Check, Copy, Edit3, KeyRound, Phone, Plus, Shield, UserCheck, UserX } from 'lucide-react';
 import { MemberFormModal } from '../components/members/MemberFormModal';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
@@ -20,6 +20,10 @@ interface MembersPageProps {
 export function MembersPage({ members, prospects, loading, onRefresh }: MembersPageProps) {
   const { profile, isAdmin } = useAuth();
   const { showToast } = useToast();
+
+  if (!isAdmin) {
+    return <Navigate to="/unauthorized" replace />;
+  }
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingMember, setEditingMember] = useState<Profile | null>(null);

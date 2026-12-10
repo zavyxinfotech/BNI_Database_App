@@ -90,9 +90,11 @@ export function AppShell({
     { type: 'action' as const, label: 'Add Prospect', icon: PlusCircle },
     { to: '/follow-ups', label: 'Follow-ups', icon: CalendarClock, badge: urgentFollowUpCount },
     { to: '/pipeline', label: 'Pipeline', icon: Kanban },
-    { to: '/members', label: 'Members', icon: Users },
     ...(isAdmin
-      ? [{ to: '/credentials', label: 'Login Credentials', icon: KeyRound }]
+      ? [
+          { to: '/members', label: 'Members', icon: Users },
+          { to: '/credentials', label: 'Login Credentials', icon: KeyRound },
+        ]
       : []),
     { to: '/reports', label: 'Reports', icon: BarChart3 },
     { to: '/settings', label: 'Settings', icon: Settings },

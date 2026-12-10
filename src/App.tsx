@@ -209,12 +209,14 @@ function AuthenticatedWorkspace() {
           <Route
             path="/members"
             element={
-              <MembersPage
-                members={members}
-                prospects={prospects}
-                loading={loading}
-                onRefresh={refresh}
-              />
+              <ProtectedRoute allowedRoles={['admin']}>
+                <MembersPage
+                  members={members}
+                  prospects={prospects}
+                  loading={loading}
+                  onRefresh={refresh}
+                />
+              </ProtectedRoute>
             }
           />
           <Route

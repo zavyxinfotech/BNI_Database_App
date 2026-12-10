@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { ToastProvider } from '../../context/ToastContext';
 import { MembersPage } from '../../pages/MembersPage';
 import { DashboardPage } from '../../pages/DashboardPage';
@@ -94,22 +94,33 @@ const sampleSettings: TeamSettings = {
 };
 
 describe('RBAC, UI/UX, Sidebar Goal, Connected By & Footer', () => {
-  it('hides Add Member button for ordinary members', () => {
+  it('blocks ordinary members from MembersPage and hides Members nav item', () => {
     mockSignedIn = true;
     mockRole = 'member';
     render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={['/members']}>
         <ToastProvider>
-          <MembersPage
-            members={all12Members}
-            prospects={sampleProspects}
-            loading={false}
-            onRefresh={vi.fn()}
-          />
+          <Routes>
+            <Route
+              path="/members"
+              element={
+                <AppShell onOpenAddProspect={vi.fn()} teamSettings={sampleSettings}>
+                  <MembersPage
+                    members={all12Members}
+                    prospects={sampleProspects}
+                    loading={false}
+                    onRefresh={vi.fn()}
+                  />
+                </AppShell>
+              }
+            />
+            <Route path="/unauthorized" element={<div>Unauthorized Redirect</div>} />
+          </Routes>
         </ToastProvider>
       </MemoryRouter>
     );
-    expect(screen.queryByRole('button', { name: /add member/i })).not.toBeInTheDocument();
+    expect(screen.getByText('Unauthorized Redirect')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Members' })).not.toBeInTheDocument();
   });
 
   it('shows Add Member button for admins', () => {

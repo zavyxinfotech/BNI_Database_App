@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Download } from 'lucide-react';
 import { DonutChart } from '../components/charts/DonutChart';
 import { MemberLineChart } from '../components/charts/MemberLineChart';
 import { RevealSection } from '../components/ui/RevealSection';
 import { PROSPECT_STATUSES } from '../constants/statuses';
+import { downloadReportPdf } from '../lib/pdfReport';
 import { classifyFollowUp, getTodayIsoDate } from '../lib/prospectSorting';
 import { supabase } from '../lib/supabase';
 import type { Profile, Prospect, TeamSettings } from '../types/crm';
@@ -85,14 +87,74 @@ export function ReportsPage({ prospects, members, teamSettings }: ReportsPagePro
       .sort((a, b) => b.inducted - a.inducted || b.total - a.total);
   }, [members, filteredProspects, todayIso]);
 
+  const handleDownloadPdf = () => {
+    const dateRangeLabel =
+      startDate || endDate
+        ? `${startDate || 'Start'} to ${endDate || 'Present'}`
+        : 'All Time';
+
+    downloadReportPdf(
+      {
+        title: 'BNI Tycoon Growth Team Report',
+        subtitle: 'Team conversion, status distribution, and member performance',
+        generatedAt: new Date().toLocaleString('en-IN', {
+          dateStyle: 'medium',
+          timeStyle: 'short',
+        }),
+        dateRangeLabel,
+        summary: [
+          { label: 'Total Prospects', value: String(filteredProspects.length) },
+          { label: 'Follow-ups Completed', value: String(completedCount) },
+          { label: 'Overdue Follow-ups', value: String(summary.overdue) },
+          { label: 'Visitors Attended', value: String(summary.visitors) },
+          { label: 'Applications', value: String(summary.applications) },
+          {
+            label: 'Inductions vs Goal',
+            value: `${summary.inductions} / ${summary.goal} (${summary.goalPct}%)`,
+          },
+        ],
+        statusRows: PROSPECT_STATUSES.map((s) => {
+          const count = filteredProspects.filter((p) => p.status === s.value).length;
+          const pct =
+            filteredProspects.length > 0
+              ? Math.round((count / filteredProspects.length) * 100)
+              : 0;
+          return { label: s.label, count, pct };
+        }),
+        memberRows: memberRows.map((row) => ({
+          name: row.member.full_name,
+          total: row.total,
+          visited: row.visited,
+          applications: row.applications,
+          inducted: row.inducted,
+          overdue: row.overdue,
+          conversionRate: row.conversionRate,
+        })),
+      },
+      `bni-tycoon-report-${todayIso}.pdf`
+    );
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-semibold text-[#1F1A17]">Reports</h1>
-          <p className="text-xs sm:text-sm text-[#6E655F] mt-0.5">
-            Team conversion, member activity, and induction goal analytics
-          </p>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h1 className="text-xl sm:text-2xl font-semibold text-[#1F1A17]">Reports</h1>
+            <p className="text-xs sm:text-sm text-[#6E655F] mt-0.5">
+              Team conversion, member activity, and induction goal analytics
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleDownloadPdf}
+            aria-label="Download PDF Report"
+            title="Download PDF Report"
+            className="sm:hidden p-1.5 text-[#7D1928] hover:text-[#641320] bg-transparent border-0 shadow-none cursor-pointer shrink-0"
+          >
+            <Download className="h-5 w-5" aria-hidden="true" />
+          </button>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -123,6 +185,15 @@ export function ReportsPage({ prospects, members, teamSettings }: ReportsPagePro
               Reset
             </button>
           )}
+          <button
+            type="button"
+            onClick={handleDownloadPdf}
+            aria-label="Download PDF Report"
+            title="Download PDF Report"
+            className="hidden sm:inline-flex p-1.5 text-[#7D1928] hover:text-[#641320] bg-transparent border-0 shadow-none cursor-pointer"
+          >
+            <Download className="h-5 w-5" aria-hidden="true" />
+          </button>
         </div>
       </div>
 

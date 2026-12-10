@@ -198,17 +198,20 @@ export function DashboardPage({
 
   return (
     <div className="space-y-5">
-      {/* 1. Welcome Section (Seamless, no outer card/box border or background container) */}
+      {/* 1. Welcome Section (Compact, seamless, larger italic member name) */}
       <RevealSection>
-        <section aria-label="Your Personal Growth Summary" className="py-1 sm:py-2 space-y-5 sm:space-y-6">
-          <div className="space-y-5 sm:space-y-6">
+        <section aria-label="Your Personal Growth Summary" className="py-0.5 space-y-3 sm:space-y-3.5">
+          <div className="space-y-3">
             {/* Greeting + Follow-up Pill + Floating Rocket */}
-            <div className="flex items-start justify-between gap-3 sm:gap-4">
-              <div className="min-w-0 flex-1 space-y-1.5">
-                <h2 className="text-lg sm:text-[26px] font-normal text-[#1F1A17] tracking-tight flex items-start gap-2 leading-snug">
-                  <Sparkles className="h-4 w-4 sm:h-5 sm:w-5 text-[#7D1928] shrink-0 mt-1" aria-hidden="true" />
-                  <span className="break-normal">
-                    Welcome back, {normalizeUpperName(profile?.full_name)}
+            <div className="flex items-start sm:items-center justify-between gap-2.5 sm:gap-4">
+              <div className="min-w-0 flex-1 space-y-1">
+                <h2 className="text-base sm:text-xl font-normal text-[#1F1A17] tracking-tight flex items-baseline gap-2 leading-snug">
+                  <Sparkles className="h-4 w-4 sm:h-5 sm:w-5 text-[#7D1928] shrink-0 self-center" aria-hidden="true" />
+                  <span className="min-w-0 break-words">
+                    <span>Welcome back, </span>
+                    <span className="italic font-semibold text-lg sm:text-[28px] text-[#1F1A17] sm:whitespace-nowrap">
+                      {normalizeUpperName(profile?.full_name)}
+                    </span>
                   </span>
                 </h2>
                 <p className="text-xs sm:text-sm text-[#655C6E]">
@@ -216,28 +219,21 @@ export function DashboardPage({
                 </p>
 
                 {/* Mobile follow-up pill sits cleanly under subtitle with zero blank gap */}
-                <div className="pt-1.5 flex flex-wrap items-center gap-2 sm:hidden">
+                <div className="pt-1 flex flex-wrap items-center gap-2 sm:hidden">
                   {myStats.overdue > 0 && (
-                    <span className="rounded-full bg-[#F7ECEC] border border-[#EAD4D4] px-2.5 py-1 text-[11px] font-medium text-[#7D1928]">
+                    <span className="rounded-full bg-[#F7ECEC] border border-[#EAD4D4] px-2.5 py-0.5 text-[11px] font-medium text-[#7D1928]">
                       {myStats.overdue} Overdue
                     </span>
                   )}
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 border border-[#E5DDF2] shadow-sm px-3 py-1 text-xs font-medium text-[#4A4254]">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 border border-[#E5DDF2] shadow-sm px-2.5 py-1 text-xs font-medium text-[#4A4254]">
                     <CalendarClock className="h-3.5 w-3.5 text-[#6D28D9]" aria-hidden="true" />
                     {myStats.upcoming} Upcoming Follow-ups
                   </span>
                 </div>
               </div>
 
-              <div className="flex flex-col items-end gap-2 shrink-0">
-                <img
-                  src={bniRocketImg}
-                  alt=""
-                  aria-hidden="true"
-                  className="rocket-gentle-float h-16 sm:h-24 w-auto object-contain select-none -mt-1"
-                />
-
-                {/* Desktop follow-up pill sits neatly below rocket above the timeline */}
+              <div className="flex items-center gap-3 shrink-0">
+                {/* Desktop follow-up pill inline beside rocket to avoid vertical whitespace */}
                 <div className="hidden sm:flex flex-wrap items-center justify-end gap-2">
                   {myStats.overdue > 0 && (
                     <span className="rounded-full bg-[#F7ECEC] border border-[#EAD4D4] px-3 py-1 text-xs font-medium text-[#7D1928]">
@@ -249,6 +245,13 @@ export function DashboardPage({
                     {myStats.upcoming} Upcoming Follow-ups
                   </span>
                 </div>
+
+                <img
+                  src={bniRocketImg}
+                  alt=""
+                  aria-hidden="true"
+                  className="rocket-gentle-float h-14 sm:h-[68px] w-auto object-contain select-none"
+                />
               </div>
             </div>
 
