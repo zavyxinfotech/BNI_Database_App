@@ -212,31 +212,35 @@ describe('RBAC, UI/UX, Sidebar Goal, Connected By & Footer', () => {
     expect(screen.queryByText(/supabase\.co/i)).not.toBeInTheDocument();
   });
 
-  it('populates all 12 BNI team members in the Connected By dropdown', () => {
-    mockSignedIn = true;
-    mockRole = 'admin';
-    render(
-      <MemoryRouter>
-        <ToastProvider>
-          <ProspectFormModal
-            open
-            onClose={vi.fn()}
-            prospect={null}
-            existingProspects={sampleProspects}
-            members={all12Members}
-            onSaved={vi.fn()}
-          />
-        </ToastProvider>
-      </MemoryRouter>
-    );
+  it('populates all 12 BNI team members in the Connected By dropdown for both Admin and Member', () => {
+    for (const role of ['admin', 'member'] as const) {
+      mockSignedIn = true;
+      mockRole = role;
+      const { unmount } = render(
+        <MemoryRouter>
+          <ToastProvider>
+            <ProspectFormModal
+              open
+              onClose={vi.fn()}
+              prospect={null}
+              existingProspects={sampleProspects}
+              members={all12Members}
+              onSaved={vi.fn()}
+            />
+          </ToastProvider>
+        </MemoryRouter>
+      );
 
-    const select = screen.getByLabelText(/connected by member/i);
-    const options = within(select).getAllByRole('option');
-    expect(options).toHaveLength(12);
-    for (const m of all12Members) {
-      expect(
-        within(select).getByRole('option', { name: m.full_name.toUpperCase() })
-      ).toBeInTheDocument();
+      const select = screen.getByLabelText(/connected by member/i);
+      expect(select).not.toBeDisabled();
+      const options = within(select).getAllByRole('option');
+      expect(options).toHaveLength(12);
+      for (const m of all12Members) {
+        expect(
+          within(select).getByRole('option', { name: m.full_name.toUpperCase() })
+        ).toBeInTheDocument();
+      }
+      unmount();
     }
   });
 });

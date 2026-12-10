@@ -4,6 +4,7 @@ import {
   BarChart3,
   Bell,
   CalendarClock,
+  Check,
   CheckCheck,
   ChevronDown,
   Kanban,
@@ -242,39 +243,51 @@ export function AppShell({
                     <div className="max-h-72 overflow-y-auto divide-y divide-[#EFEAE2]">
                       {notifications.length === 0 ? (
                         <div className="px-4 py-6 text-center text-xs text-[#6E655F]">
-                          You&apos;re all caught up! No urgent follow-ups or recent alerts.
+                          You&apos;re all caught up! No unread notifications.
                         </div>
                       ) : (
                         notifications.map((n) => (
-                          <button
+                          <div
                             key={n.id}
-                            type="button"
-                            onClick={() => {
-                              onMarkNotificationRead?.(n.id);
-                              setNotificationsOpen(false);
-                              navigate(n.href);
-                            }}
-                            className={`w-full text-left px-3.5 py-2.5 hover:bg-[#FAF8F5] transition-colors flex items-start gap-2.5 cursor-pointer ${
-                              n.read ? 'opacity-70' : 'bg-[#FDFBFA]'
-                            }`}
+                            className="px-3.5 py-2.5 hover:bg-[#FAF8F5] transition-colors flex items-start gap-2.5 bg-[#FDFBFA]"
                           >
-                            <span
-                              className={`mt-1.5 h-2 w-2 rounded-full shrink-0 ${
-                                n.read
-                                  ? 'bg-[#D8CFE4]'
-                                  : n.kind === 'urgent'
-                                  ? 'bg-[#7D1928]'
-                                  : 'bg-[#6D28D9]'
-                              }`}
-                              aria-hidden="true"
-                            />
-                            <div className="min-w-0 flex-1">
-                              <p className="text-xs font-medium text-[#1F1A17] break-normal">
-                                {n.title}
-                              </p>
-                              <p className="text-[11px] text-[#6E655F] mt-0.5">{n.description}</p>
-                            </div>
-                          </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                onMarkNotificationRead?.(n.id);
+                                setNotificationsOpen(false);
+                                navigate(n.href);
+                              }}
+                              className="flex-1 min-w-0 text-left flex items-start gap-2.5 cursor-pointer"
+                            >
+                              <span
+                                className={`mt-1.5 h-2 w-2 rounded-full shrink-0 ${
+                                  n.kind === 'urgent' ? 'bg-[#7D1928]' : 'bg-[#6D28D9]'
+                                }`}
+                                aria-hidden="true"
+                              />
+                              <div className="min-w-0 flex-1">
+                                <p className="text-xs font-medium text-[#1F1A17] break-normal">
+                                  {n.title}
+                                </p>
+                                <p className="text-[11px] text-[#6E655F] mt-0.5">{n.description}</p>
+                              </div>
+                            </button>
+                            {onMarkNotificationRead && (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onMarkNotificationRead(n.id);
+                                }}
+                                aria-label={`Mark ${n.title} as read`}
+                                title="Mark as read"
+                                className="p-1.5 rounded-md text-[#655C6E] hover:text-[#7D1928] hover:bg-[#F6EAEC] shrink-0 cursor-pointer"
+                              >
+                                <Check className="h-3.5 w-3.5" />
+                              </button>
+                            )}
+                          </div>
                         ))
                       )}
                     </div>

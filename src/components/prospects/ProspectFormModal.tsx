@@ -60,7 +60,7 @@ export function ProspectFormModal({
   members,
   onSaved,
 }: ProspectFormModalProps) {
-  const { profile, isAdmin } = useAuth();
+  const { profile } = useAuth();
   const { showToast } = useToast();
   const [submitting, setSubmitting] = useState(false);
 
@@ -158,7 +158,7 @@ export function ProspectFormModal({
         company_name: values.company_name?.trim() || null,
         business_category: values.business_category.trim(),
         mobile: values.mobile.trim(),
-        connected_by: isAdmin ? values.connected_by : prospect?.connected_by ?? profile.id,
+        connected_by: values.connected_by,
         status: values.status as ProspectStatus,
         last_contact_date: values.last_contact_date || null,
         next_follow_up_date: values.next_follow_up_date || null,
@@ -325,7 +325,6 @@ export function ProspectFormModal({
             </label>
             <select
               id="connected_by"
-              disabled={!isAdmin}
               {...register('connected_by')}
               className="crm-input"
             >
@@ -335,11 +334,6 @@ export function ProspectFormModal({
                 </option>
               ))}
             </select>
-            {!isAdmin && (
-              <p className="mt-1 text-[11px] text-[#8E877E]">
-                Prospects you add are attributed to your account.
-              </p>
-            )}
           </div>
 
           <div>

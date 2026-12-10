@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { useNotifications } from '../useNotifications';
 import type { Prospect } from '../../types/crm';
 
@@ -95,5 +95,34 @@ describe('useNotifications member scoping', () => {
     const titles = result.current.notifications.map((n) => n.title).join(' | ');
     expect(titles).toContain('MY OWN LEAD');
     expect(titles).not.toContain('VASUKI THANGARAJ');
+  });
+
+  it('immediately removes a notification on markAsRead and persists across refresh', async () => {
+    const { result, unmount } = renderHook(() =>
+      useNotifications('user-elangovan', sampleProspects)
+    );
+
+    await waitFor(() => {
+      expect(result.current.notifications.some((n) => n.id === 'activity-log-mine')).toBe(true);
+    });
+
+    const initialCount = result.current.unreadCount;
+    act(() => {
+      result.current.markAsRead('activity-log-mine');
+    });
+
+    expect(result.current.notifications.some((n) => n.id === 'activity-log-mine')).toBe(false);
+    expect(result.current.unreadCount).toBe(initialCount - 1);
+
+    // Simulate page refresh / relogin
+    unmount();
+    const { result: reloaded } = renderHook(() =>
+      useNotifications('user-elangovan', sampleProspects)
+    );
+
+    await waitFor(() => {
+      expect(reloaded.current.loading).toBe(false);
+    });
+    expect(reloaded.current.notifications.some((n) => n.id === 'activity-log-mine')).toBe(false);
   });
 });

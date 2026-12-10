@@ -159,7 +159,7 @@ export function useNotifications(userId: string, prospects: Prospect[]) {
       });
     }
 
-    return items.slice(0, 15);
+    return items.filter((n) => !n.read).slice(0, 15);
   }, [prospects, userId, activityLogs, readIds, myProspectIds]);
 
   const unreadCount = useMemo(
