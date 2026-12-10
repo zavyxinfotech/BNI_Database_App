@@ -18,7 +18,7 @@ const DEV_CSP = [
   "form-action 'self'",
 ].join('; ');
 
-const PROD_CSP = [
+const PROD_META_CSP = [
   "default-src 'self'",
   "script-src 'self'",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
@@ -28,8 +28,9 @@ const PROD_CSP = [
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
-  "frame-ancestors 'self'",
 ].join('; ');
+
+const PROD_HEADER_CSP = `${PROD_META_CSP}; frame-ancestors 'self'`;
 
 function cspPlugin(): Plugin {
   return {
@@ -42,7 +43,7 @@ function cspPlugin(): Plugin {
     },
     configurePreviewServer(server) {
       server.middlewares.use((_req, res, next) => {
-        res.setHeader('Content-Security-Policy', PROD_CSP);
+        res.setHeader('Content-Security-Policy', PROD_HEADER_CSP);
         next();
       });
     },
@@ -53,7 +54,7 @@ function cspPlugin(): Plugin {
         if (ctx.server) return html;
         return html.replace(
           '<head>',
-          `<head>\n    <meta http-equiv="Content-Security-Policy" content="${PROD_CSP}" />`
+          `<head>\n    <meta http-equiv="Content-Security-Policy" content="${PROD_META_CSP}" />`
         );
       },
     },
